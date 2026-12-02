@@ -1,0 +1,72 @@
+/* Gemeinsame Gestaltung der Eintragungs-Seiten (Hygiene, Einarbeitung): Handy-Spalte, Brandgrün, Honig, Rost */
+:root{
+  --gruen:#2e4c25; --honig:#cca168; --honig-hell:#f1d090; --rost:#a63d09;
+  --grund:#f7f3ea; --flaeche:#fffdf8; --linie:#e4dccb; --text:#24301f; --leise:#6a6f5f; --kopf-text:#f7f1e1;
+  --ok:#3d7a33; --warte:#b07a1c; --okbg:#e6f1e0; --warnbg:#fbe6da;
+  --schrift:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --gruen:#2e4c25; --honig:#d6ae74; --honig-hell:#e9c98a; --rost:#e07a45;
+  --grund:#141811; --flaeche:#1d2319; --linie:#33402c; --text:#ece6d6; --leise:#a9ab9b;
+  --ok:#7fbf6f; --warte:#e0b050; --okbg:#1f3320; --warnbg:#3d2316; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--grund);color:var(--text);font-family:var(--schrift);font-size:16px;line-height:1.4}
+.app{max-width:560px;margin:0 auto;padding-bottom:48px}
+.zurueck{position:sticky;top:0;z-index:20;display:block;background:var(--gruen);color:var(--kopf-text);text-decoration:none;font-weight:600;font-size:15px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+.kopf{background:var(--gruen);color:var(--kopf-text);padding:6px 16px 18px;border-radius:0 0 22px 22px}
+.kopf h1{margin:0;font-size:1.5rem;font-weight:700}
+.kopf p{margin:4px 0 0;color:var(--honig-hell);font-size:.9rem}
+.innen{padding:0 16px}
+.probe{margin:14px 0 0;background:var(--warnbg);border:1.5px solid var(--rost);border-radius:14px;padding:10px 14px;font-size:.88rem}
+.probe b{color:var(--rost)}
+.wer{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:.92rem}
+.wer input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text)}
+button,a{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--honig);outline-offset:2px}
+h2.abs{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leise);margin:20px 0 8px;font-weight:700}
+.liste{display:flex;flex-direction:column;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;overflow:hidden}
+.zeile{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--linie);color:var(--text);text-decoration:none;background:transparent;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+.zeile:first-child{border-top:0}
+.zeile .t{flex:1;min-width:0}
+.zeile small{display:block;color:var(--leise);font-size:.8rem}
+a.zeile::after{content:"›";color:var(--leise);font-size:1.5rem;line-height:1}
+.stand{font-size:.7rem;font-weight:700;letter-spacing:.04em;border-radius:99px;padding:2px 9px;border:1.5px solid currentColor;white-space:nowrap}
+.s-ok{color:var(--ok)} .s-warte{color:var(--warte)} .s-rost{color:var(--rost)} .s-leise{color:var(--leise)}
+.hinweis{background:var(--flaeche);border:1px dashed var(--honig);border-radius:14px;padding:12px 14px;font-size:.88rem;margin-top:14px}
+.karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.karte.fertig{border-color:var(--ok)}
+.karte.warn{border-color:var(--rost);background:var(--warnbg)}
+.karte h3{margin:0;font-size:1.02rem}
+.karte .ware{font-size:.82rem;color:var(--leise);margin:2px 0 8px}
+.karte .soll{font-size:.8rem;color:var(--leise)}
+.eingabe{display:flex;gap:8px;margin-top:8px}
+.eingabe input[type=text],.eingabe input[type=number],.feld{flex:1;min-width:0;font:inherit;font-size:1.15rem;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text)}
+.knopf{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--gruen);color:var(--kopf-text);cursor:pointer}
+.knopf.leise{background:transparent;border:1.5px solid var(--gruen);color:var(--gruen)}
+.knopf:disabled{opacity:.5}
+.gespeichert{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.92rem;color:var(--ok);font-weight:700}
+.gespeichert small{color:var(--leise);font-weight:500}
+.bad{color:var(--rost);font-weight:700;font-size:.9rem;margin-top:6px}
+.abweichung{margin-top:8px;display:grid;gap:8px}
+.abweichung textarea{font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text);min-height:60px;width:100%}
+.punkt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--linie);cursor:pointer;width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;font:inherit;color:var(--text)}
+.punkt:first-child{border-top:0}
+.kaestchen{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--leise);display:grid;place-items:center;font-weight:700;color:transparent}
+.punkt.fertig .kaestchen{background:var(--ok);border-color:var(--ok);color:#fff}
+.punkt .txt{flex:1;min-width:0}
+.punkt small{display:block;color:var(--leise);font-size:.78rem}
+.reiter{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.reiter button{font:inherit;font-weight:700;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text);border-radius:14px;padding:10px 6px;cursor:pointer}
+.reiter button[aria-pressed="true"]{background:var(--gruen);border-color:var(--gruen);color:var(--kopf-text)}
+.blaettern{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:10px 0}
+.blaettern button{font:inherit;font-size:1.5rem;line-height:1;height:46px;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text);border-radius:14px;cursor:pointer}
+.blaettern .mitte{text-align:center;font-weight:700}
+.blaettern .mitte small{display:block;font-weight:500;color:var(--leise);font-size:.82rem}
+table.uebersicht{width:100%;border-collapse:collapse;font-size:.82rem;background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;overflow:hidden}
+table.uebersicht th,table.uebersicht td{padding:7px 4px;text-align:center;border-top:1px solid var(--linie)}
+table.uebersicht th:first-child,table.uebersicht td:first-child{text-align:left;padding-left:10px}
+.luecke{color:var(--rost);font-weight:700} .haken{color:var(--ok);font-weight:700}
+.fortschritt{height:8px;border-radius:99px;background:var(--linie);overflow:hidden;margin:6px 0 2px}
+.fortschritt i{display:block;height:100%;background:var(--ok)}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.98)}}

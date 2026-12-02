@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<style>.hb-zurueck{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;background:#2e4c25;color:#f7f1e1;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;font:600 15px/1.2 Quicksand,system-ui,sans-serif;text-decoration:none}.hb-zurueck:focus-visible{outline:3px solid #cca168;outline-offset:-3px}</style><a class="hb-zurueck" href="../">‹ Honigbrot intern</a>
+<title>Honigbrot Rezeptordner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: Kopfband mit Suche und Kategorien, darunter Rezeptliste; Rezept als eigene Ansicht mit Zutaten links, Zubereitung rechts (Handy: untereinander). */
+:root {
+  --bg: #fbfaf6;
+  --surface: #f1ede4;
+  --line: #ddd5c6;
+  --fg: #26261f;
+  --muted: #6f6b5f;
+  --green: #2e4c25;
+  --on-green: #ffffff;
+  --honey: #c99a55;
+  --honey-soft: #f6ead3;
+  --honey-ink: #6b4a17;
+  --rust: #a63d09;
+  --done: #a39f92;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171a14; --surface: #22261d; --line: #363b2e; --fg: #ece8dc; --muted: #a8a392;
+    --green: #8fbf73; --on-green: #12170e; --honey: #d8ad69; --honey-soft: #33291a; --honey-ink: #ecc78a; --rust: #e98a5a; --done: #6e6a5e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171a14; --surface: #22261d; --line: #363b2e; --fg: #ece8dc; --muted: #a8a392;
+  --green: #8fbf73; --on-green: #12170e; --honey: #d8ad69; --honey-soft: #33291a; --honey-ink: #ecc78a; --rust: #e98a5a; --done: #6e6a5e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+
+/* Kopf */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { padding-block: 14px 12px; display: grid; gap: 10px; }
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand .marke { font-weight: 700; letter-spacing: .3em; font-size: 12px; color: var(--green); }
+.brand .zahl { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.suche { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.suche svg { flex: none; color: var(--muted); }
+#q { flex: 1; min-width: 0; border: 0; background: transparent; padding: 11px 0; font: inherit; color: var(--fg); outline: none; }
+#q::placeholder { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.segs { display: grid; grid-template-columns: 1.3fr 1.2fr .6fr; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg { border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font-weight: 700; font-size: 14.5px; color: var(--muted); min-width: 0; }
+.seg small { font-weight: 600; opacity: .75; font-variant-numeric: tabular-nums; }
+.seg[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg[data-b="betrieb"][aria-pressed="true"] { color: var(--green); }
+.seg[data-b="va"][aria-pressed="true"] { color: var(--rust); }
+.karte.va { background: transparent; border: 1px dashed var(--line); }
+.vab { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--rust); border: 1px solid var(--rust); border-radius: 999px; padding: 0 7px; }
+.vab.tb { color: var(--green); border-color: var(--green); }
+
+/* Liste */
+main { padding-block: 18px 48px; }
+.gruppe { display: grid; gap: 4px; margin-bottom: 26px; }
+.gruppe h2 { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 28px; color: var(--green); margin: 0 0 6px; text-wrap: balance; }
+.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+.karte { display: grid; gap: 4px; text-align: left; background: var(--surface); border: 1px solid transparent; border-radius: 14px; padding: 13px 15px; text-decoration: none; color: inherit; }
+.karte:hover { border-color: var(--honey); }
+.karte .t { font-weight: 700; font-size: 16.5px; }
+.karte .u { font-size: 13.5px; color: var(--muted); }
+.karte .m { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--honey-ink); font-weight: 600; }
+.karte .offen { color: var(--rust); }
+.leer { color: var(--muted); padding: 30px 0; }
+.gruppe h3.ugr { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--rust); font-weight: 700; margin: 12px 0 4px; }
+.uleer { color: var(--muted); font-style: italic; margin: 0 0 4px; font-size: 15px; }
+
+/* Rezept */
+.zurueck { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; color: var(--green); font-weight: 700; font-size: 15px; }
+.rkopf { display: grid; gap: 8px; margin: 6px 0 18px; }
+.rkopf .kat { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--rust); font-weight: 700; }
+.rkopf h1 { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: clamp(34px, 7vw, 52px); line-height: 1.02; color: var(--green); margin: 0; text-wrap: balance; }
+.rkopf .unter { color: var(--muted); font-size: 15px; }
+.metas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.meta { background: var(--honey-soft); color: var(--honey-ink); border: 1px solid var(--honey); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 600; }
+.quelle { font-size: 13px; color: var(--muted); font-style: italic; }
+.koerper { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .koerper { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+h3 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--green); margin: 0 0 10px; font-weight: 700; }
+.zutaten { background: var(--surface); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+.faktor { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.faktor button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 3px 10px; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.faktor button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.zl { list-style: none; margin: 0; padding: 0; }
+.zl li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.zl li:last-child { border-bottom: 0; }
+.zl li .mg { font-weight: 700; font-variant-numeric: tabular-nums; }
+.zl li.gr { display: block; cursor: default; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--rust); font-weight: 700; padding-top: 14px; }
+.zl li.ok { color: var(--done); text-decoration: line-through; }
+.tabwrap { overflow-x: auto; }
+table.tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.tab th { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--rust); text-align: left; padding: 0 12px 6px 0; white-space: nowrap; }
+table.tab td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.tab td:first-child { font-weight: 600; white-space: normal; }
+table.tab tr.dazu td { white-space: normal; font-style: italic; color: var(--muted); border-bottom: 0; }
+.schritte { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 8px; }
+.schritte li { counter-increment: s; position: relative; padding: 8px 10px 8px 46px; border-radius: 12px; cursor: pointer; font-size: 16.5px; line-height: 1.5; }
+.schritte li:hover { background: var(--surface); }
+.schritte li::before { content: counter(s); position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: var(--on-green); font-size: 13.5px; font-weight: 700; display: grid; place-items: center; }
+.schritte li.ok { color: var(--done); }
+.schritte li.ok::before { content: "✓"; background: var(--done); }
+.tipp { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.hinweis { background: var(--honey-soft); color: var(--honey-ink); border-left: 3px solid var(--honey); border-radius: 0 10px 10px 0; padding: 10px 14px; margin-top: 14px; font-size: 15px; }
+.fehlt { color: var(--muted); font-style: italic; }
+.umgerechnet { font-size: 13px; color: var(--rust); margin: 8px 0 0; }
+@media (prefers-reduced-motion: no-preference) { .karte, .chip, .schritte li { transition: background-color .15s, border-color .15s, color .15s; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="marke">HONIGBROT · REZEPTORDNER</span><span class="zahl" id="zahl"></span></div>
+    <label class="suche" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="Rezept oder Zutat suchen, z. B. Feta" autocomplete="off">
+    </label>
+    <div class="segs" id="bereiche" role="group" aria-label="Bereich"></div>
+    <div class="chips" id="chips" role="group" aria-label="Kategorien"></div>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+
+<script>
+const DATA = [{"titel": "Shakshuka", "meta": ["großer Ansatz", "Kombi 180 °C · 20 % Dampf"], "karte": "Anrichten: Karte „Shakshuka“", "schritte": ["TK-Paprika und TK-Zwiebeln direkt verwenden, ohne zu schneiden. Mit Knoblauch und Tomatenmark in Olivenöl bei 180 °C und 20 % Dampf rösten, dabei viel rühren.", "Frische Tomaten vierteln.", "Frische Tomaten und Dosentomaten hinzufügen, umrühren.", "Mit Cumin, Salz, Pfeffer, Zucker und Paprikapulver würzen."], "kat": "Herzhaft", "unterkat": "Ofen", "id": "shakshuka", "va": false, "zutaten": [["12,5 kg", "Paprika, gewürfelt (TK), 5 Beutel à 2,5 kg"], ["5 kg", "Zwiebeln, gewürfelt (TK), 2 Beutel à 2,5 kg"], ["1 Knolle", "Knoblauch (ca. 10 Zehen)"], ["1 Dose", "Tomatenmark"], ["", "Olivenöl"], ["3 kg", "Tomaten, frisch"], ["2 kg", "Tomaten aus der Dose"], ["#", "Gewürze"], ["ca. 50 g", "Cumin"], ["ca. 200 g", "Salz"], ["ca. 50 g", "Pfeffer"], ["ca. 400 g", "Zucker"], ["ca. 100 g", "Paprikapulver"]]}, {"titel": "Shakshuka mit Eiern", "untertitel": "fürs Buffet, aus der fertigen Sauce", "meta": ["GN 1/1 (65 mm) · ca. 18 Gäste"], "schritte": ["Sauce in ein GN 1/1 (65 mm) füllen und im Kombi bei 120 °C Heißluft mit Dampf 12–15 Minuten erwärmen.", "20 Mulden in die Sauce drücken, die Eier hineinschlagen, salzen. Bei 160 °C 12–15 Minuten garen.", "Für eine vegane Portion eine Ecke ohne Ei lassen und beschriften. Feta und Rucola erst beim Rausstellen darüber, nicht auf die vegane Ecke."], "kat": "Herzhaft", "unterkat": "Ofen", "id": "shakshuka-mit-eiern", "va": true, "zutaten": [["2,7 kg", "Shakshuka-Sauce"], ["20", "Eier"], ["", "Salz"], ["200 g", "Feta, zerbröselt"], ["1 Handvoll", "Rucola"]]}, {"titel": "Pulled Pork", "meta": ["für einen Schweinekamm", "über Nacht im Ofen"], "karte": "Anrichten: Karte „Eggs with Benefits“", "schritte": ["Alle Gewürze außer dem Knoblauch mischen.", "Den Schweinekamm damit einreiben.", "Löcher in den Kamm stechen und die 6 Knoblauchzehen hineinstecken.", "Bei 220 °C und 0 % Feuchtigkeit 5 Minuten in den Ofen.", "Wenden, noch einmal 5 Minuten.", "Abdecken und bei 90 °C und 15 % Feuchtigkeit über Nacht im Ofen lassen.", "Am nächsten Tag aus dem Ofen holen und kurz abkühlen lassen.", "Mit zwei Gabeln auseinanderziehen."], "kat": "Herzhaft", "unterkat": "Ofen", "id": "pulled-pork", "va": false, "zutaten": [["1", "Schweinekamm"], ["", "Wasser: kleinen GN zur Hälfte füllen"], ["ca. 3 EL", "brauner Zucker"], ["1 EL", "Salz"], ["3 EL", "Paprikapulver"], ["4–5 EL", "Rub-Gewürz"], ["6 Zehen", "Knoblauch"]]}, {"titel": "Paprika-Kartoffel-Topf mit Linsen", "meta": ["16 Portionen", "20–30 Minuten köcheln"], "schritte": ["Zwiebeln und Knoblauch fein hacken.", "Kartoffeln und Paprika in Würfel schneiden.", "Alles anschwitzen, die Linsen dazugeben.", "Tomatenmark dazu, dann Brühe und Tomatenstücke.", "Würzen und 20–30 Minuten köcheln lassen.", "Mit Petersilie servieren."], "kat": "Wochengerichte", "unterkat": "", "id": "paprika-kartoffel-topf-mit-linsen", "va": false, "zutaten": [["8 EL", "Olivenöl"], ["4", "rote Zwiebeln"], ["8", "Knoblauchzehen"], ["8", "rote Paprika"], ["2 kg", "Kartoffeln"], ["800 g", "rote Linsen"], ["1.600 g", "gehackte Tomaten"], ["3.200 ml", "Gemüsebrühe"], ["200 g", "Tomatenmark"], ["#", "Kräuter und Gewürze"], ["8 EL", "gehackte Petersilie"], ["4 EL", "Oregano"], ["4 EL", "Kräuter der Provence"], ["8 EL", "Paprikapulver"], ["4 TL", "Currypulver"], ["4 Msp.", "Kreuzkümmel"], ["4 Msp.", "Muskat"], ["", "Salz und Pfeffer nach Belieben"]]}, {"titel": "Vegane Kürbiscremesuppe", "meta": ["ca. 6 l", "vierfaches Grundrezept"], "schritte": ["Kürbis, Möhren und Kartoffeln im Kombidämpfer vorgaren.", "Zwiebeln, Knoblauch und Ingwer schneiden und im Topf in Kokosöl anschwitzen.", "Die Gewürze hinzufügen.", "Dann das Gemüse, die Kokosmilch und die Brühe hinzufügen und köcheln lassen, bis das Gemüse ganz weich ist.", "Die Suppe pürieren."], "kat": "Wochengerichte", "unterkat": "", "id": "vegane-kuerbiscremesuppe", "va": false, "zutaten": [["2 kg", "Hokkaido"], ["800 g", "Kartoffeln"], ["480 g", "Möhren"], ["8 EL", "Kokosöl"], ["4", "Zwiebeln"], ["8", "Knoblauchzehen"], ["100 g", "Ingwer"], ["8 TL", "Currypulver"], ["4 TL", "Paprikapulver"], ["2 l", "Gemüsebrühe"], ["800 ml", "Kokosmilch"], ["", "Muskat, Salz, Pfeffer, Zitronensaft"]]}, {"titel": "Maronensuppe", "meta": ["4 Portionen", "20–30 Min. kochen"], "karte": "Rezept nach Sallys Welt", "schritte": ["Zwiebeln schälen, fein hacken und in der Butter bei mittlerer Hitze 3–4 Minuten glasig anbraten.", "Maronen grob hacken und kurz mitbraten.", "Mit der Brühe ablöschen, Zucker, Chili, Pfeffer und Muskat zugeben. Zugedeckt 20–30 Minuten kochen, bis die Maronen ganz weich sind.", "Sahne zugeben, mit dem Stabmixer sehr fein pürieren und mit Salz und Pfeffer abschmecken. Ist sie zu dick, etwas abgekochtes Wasser zugeben.", "Für die Croutons das Brot würfeln, in Butter anbraten, salzen und pfeffern.", "Mit Schmand, Croutons und nach Belieben Petersilie oder Chiliflocken servieren."], "hinweis": "Vegan: Sonnenblumenöl statt Butter, Kokosmilch statt Sahne und Schmand.", "kat": "Wochengerichte", "unterkat": "", "id": "maronensuppe", "va": false, "zutaten": [["2", "Zwiebeln"], ["30 g", "Butter"], ["400 g", "Maronen, vorgegart und geschält"], ["500 ml", "Gemüsebrühe"], ["je 1 Prise", "Zucker, Chiliflocken, Pfeffer, Muskat"], ["200 ml", "Sahne"], ["", "Salz"], ["#", "zum Servieren"], ["2 Scheiben", "Brot"], ["1 TL", "Butter"], ["", "Salz, Pfeffer"], ["4 EL", "Schmand"], ["", "Petersilie oder Chiliflocken nach Belieben"]]}, {"titel": "Hollandaise", "meta": ["Spritzgasflasche · 1 Patrone"], "karte": "Für „Eggs with Benefits“", "schritte": ["Die Butter ohne Gewürze schmelzen.", "Eigelb mit Senf, Zitronensaft, Salz und Pfeffer pürieren und die Butter langsam dazugießen.", "In die Spritzgasflasche füllen, 1 Gaspatrone, kräftig schütteln!", "Warm halten."], "kat": "Frühstück", "unterkat": "warm", "id": "hollandaise", "va": false, "zutaten": [["500 g", "Butter (2 Stück)"], ["180 g", "Eigelb fix"], ["1 EL", "Senf, mittelscharf"], ["20 ml", "Zitronensaft"], ["#", "nach Geschmack"], ["", "Salz"], ["", "Pfeffer, weiß"]]}, {"titel": "Glasierter Bacon", "meta": ["Kombi 180 °C · 15 % Dampf · ca. 8 Min."], "karte": "Für „Bravocado“", "schritte": ["Honig in einem Topf erwärmen.", "Bacon auf Bleche legen, Honig mit einem Löffel darüber geben.", "Ca. 8 Minuten bei 180 °C und 15 % Dampf backen."], "kat": "Frühstück", "unterkat": "warm", "id": "glasierter-bacon", "va": false, "zutaten": [["", "Bacon"], ["5 EL", "Honig"]]}, {"titel": "Brot auftauen", "meta": ["90 °C · 30 % Dampf · 20–30 Min."], "schritte": ["Brot auf ein Gitter legen.", "Bei 90 °C und 30 % Dampf 20 bis 30 Minuten auftauen, je nach Größe des Brotes."], "kat": "Brot", "unterkat": "", "id": "brot-auftauen", "va": false}, {"titel": "Rote-Bete-Hummus", "karte": "Für „Hummus Pocus“", "schritte": ["Kichererbsen abgießen und abtropfen lassen.", "Im Topf mit Wasser bedecken und 15 Minuten kochen lassen.", "Danach abkühlen lassen.", "Alle Zutaten abwiegen und zusammen im GN pürieren."], "kat": "Dips", "unterkat": "", "id": "rote-bete-hummus", "va": false, "zutaten": [["1 Dose", "Kichererbsen (ca. 400 g)"], ["1", "Knoblauchzehe"], ["ca. 50 ml", "Zitronensaft (1 Zitrone)"], ["80 g", "Sesampaste (Tahini)"], ["¼–½ EL", "Salz"], ["", "Kreuzkümmel, Pfeffer"], ["2 EL", "Olivenöl"], ["ca. 250 g", "Rote Bete, etwas Saft dazugießen"], ["1 EL", "Rote-Bete-Pulver, gestrichen"]]}, {"titel": "Dattel-Curry-Dip", "schritte": ["Alle Zutaten zusammen pürieren."], "kat": "Dips", "unterkat": "", "id": "dattel-curry-dip", "va": false, "zutaten": [["300 g", "Datteln, entsteint"], ["2", "Knoblauchzehen"], ["600 g", "Frischkäse"], ["400 g", "Schmand"], ["4 TL", "Curry"], ["1 TL", "Salz"], ["", "Cayennepfeffer"]]}, {"titel": "Möhrenbutter", "schritte": ["Alle Zutaten nur mit einer Gabel oder einem Löffel vermischen, nicht pürieren."], "hinweis": "Nicht in den Kühlschrank, auch nach der Zubereitung nicht.", "kat": "Butter", "unterkat": "", "id": "moehrenbutter", "va": false, "zutaten": [["400 g", "Möhren, gerieben"], ["200 g", "Butter, zimmerwarm"], ["100 g", "Tomatenmark"], ["2", "Knoblauchzehen"], ["", "Salz, Pfeffer"]]}, {"titel": "Aufgeschlagene Butter", "meta": ["ca. 250 g · 1 Schale"], "schritte": ["Die Butter ca. 1,5 Stunden vorher aus der Kühlung nehmen.", "Mit einer Prise Salz in der Küchenmaschine 5–8 Minuten aufschlagen, bis sie hell und cremig ist.", "In eine Schale streichen und Meersalzflocken darüberstreuen. Nicht mehr kühlen."], "kat": "Butter", "unterkat": "", "id": "aufgeschlagene-butter", "va": true, "zutaten": [["250 g", "Butter"], ["1 Prise", "Salz"], ["", "Meersalzflocken zum Bestreuen"]]}, {"titel": "Vegane Butterkerze", "schritte": ["Alle Zutaten zusammen mit dem Pürierstab mixen."], "kat": "Butterkerzen", "unterkat": "", "id": "vegane-butterkerze", "va": false, "zutaten": [["500 g", "vegane Butter"], ["8 EL", "Tomatenmark"], ["8–10", "Knoblauchzehen"], ["", "Salz, etwas Zucker, Pfeffer"], ["20", "getrocknete Tomaten"]]}, {"titel": "Klassische Butterkerze", "untertitel": "Kräuterbutter", "schritte": ["Alle Zutaten zusammen mit dem Pürierstab mixen."], "kat": "Butterkerzen", "unterkat": "", "id": "klassische-butterkerze", "va": false, "zutaten": [["500 g", "Butter"], ["1 Handvoll", "Rucola"], ["¼–½ Bund", "Schnittlauch"], ["ein paar Stängel", "Basilikum"], ["", "Salz"]]}, {"titel": "Basilikumpesto", "karte": "Für „Drei-Käse-hoch“ und „Burrata la vista“", "schritte": ["Alle Zutaten zusammen mit dem Pürierstab mixen."], "kat": "Toppings herzhaft", "unterkat": "", "id": "basilikumpesto", "va": false, "zutaten": [["1 kg", "Basilikum (ca. 15 Töpfe)"], ["250 g", "Pinienkerne"], ["250 g", "Cashewkerne"], ["750 ml", "Olivenöl"], ["750 ml", "neutrales Öl"], ["750 g", "Grana Padano"], ["10", "Knoblauchzehen"]]}, {"titel": "Tomatensalsa", "karte": "Für „Burrata la vista“", "schritte": ["Cherrytomaten halbieren und mit den übrigen Zutaten mischen."], "kat": "Toppings herzhaft", "unterkat": "", "id": "tomatensalsa", "va": false, "zutaten": [["1 Schale", "Cherrytomaten, halbiert"], ["1 Prise", "Zucker"], ["2–3 Prisen", "Salz und Pfeffer"], ["", "Zitronensaft und Zitronenzeste"], ["", "Olivenöl"]]}, {"titel": "Eingelegte rote Zwiebeln", "meta": ["ca. 8–10 kg Zwiebeln"], "schritte": ["Wasser erhitzen, den Herd ausschalten, bevor es anfängt zu kochen.", "Zucker, Salz und Essig hinzufügen und rühren, bis sich der Zucker aufgelöst hat.", "Über die Zwiebeln gießen."], "kat": "Eingemachtes", "unterkat": "", "id": "eingelegte-rote-zwiebeln", "va": false, "zutaten": [["ca. 8–10 kg", "rote Zwiebeln"], ["1 : 1", "Wasser und Essig"], ["1 EL", "Zucker je 100 ml Wasser"], ["1 EL", "Salz je 300 ml Wasser"]]}, {"titel": "Aprikosen-Chutney", "karte": "Für „Butter spät als nie“", "schritte": ["Orangensaft, Ingwer und Aprikosen in einen Topf geben.", "Zucker und Gewürze dazugeben.", "30 Minuten ziehen lassen.", "Essig und 250 ml Wasser dazugeben und bei mittlerer Hitze aufkochen lassen.", "Eine halbe Stunde köcheln lassen.", "Abkühlen lassen."], "kat": "Eingemachtes", "unterkat": "", "id": "aprikosen-chutney", "va": false, "zutaten": [["2 kg", "getrocknete Aprikosen"], ["320 g", "Essig"], ["200 g", "Ingwer"], ["8", "Orangen (Saft)"], ["320 g", "Zucker"], ["8 TL", "Zimt"], ["4 TL", "Chili oder Cayenne"], ["8 TL", "Koriander, gemahlen"], ["8 TL", "Kardamom"], ["", "schwarzer Pfeffer, Salz, Senfkörner"]]}, {"titel": "Waffelteig", "schritte": ["Weiche Butter mit Zucker und Vanillezucker cremig rühren.", "Die Eier nach und nach dazugeben.", "Mehl mit Backpulver und Salz mischen und nach und nach dazugeben.", "Zum Schluss die Milch dazugeben."], "kat": "Süß", "unterkat": "Teig", "id": "waffelteig", "va": false, "tabelle": {"kopf": ["", "großer Ansatz", "halber Ansatz"], "zeilen": [["Butter", "2 Stück (500 g)", "1 Stück (250 g)"], ["Zucker", "400 g", "200 g"], ["Vanillezucker", "4 EL", "2 EL"], ["Eier", "12", "6"], ["Mehl", "1 kg", "500 g"], ["Backpulver", "4 EL", "2 EL"], ["Salz", "1 Prise", "1 Prise"], ["Milch", "800 ml", "400 ml"]]}}, {"titel": "Pancaketeig", "meta": ["großer Ansatz"], "karte": "vom Rezeptzettel, ohne Zubereitung", "fehlt": "Die Zubereitung stand nicht auf dem Zettel. Bitte ergänzen.", "kat": "Süß", "unterkat": "Teig", "id": "pancaketeig", "va": false, "zutaten": [["1,5 kg", "Mehl"], ["12 EL (ca. 100 g)", "Backpulver"], ["3 Prisen", "Salz"], ["200 g", "Zucker"], ["100 g", "Vanillezucker"], ["1 l", "Buttermilch"], ["800 ml", "Milch"], ["12", "Eier"], ["200 g", "Butter, flüssig"]]}, {"titel": "Schokoladensoße", "schritte": ["Kuvertüre im Wasserbad schmelzen.", "Schlagsahne unterrühren, bis die Soße cremig wird."], "kat": "Süß", "unterkat": "", "id": "schokoladensosse", "va": false, "zutaten": [["", "Kuvertüre"], ["", "Schlagsahne"]]}, {"titel": "Pistaziencreme", "schritte": ["Pistaziencreme im Wasserbad erhitzen.", "So lange Sahne unterrühren, bis die Creme eine cremige Textur hat."], "kat": "Süß", "unterkat": "", "id": "pistaziencreme", "va": false, "zutaten": [["", "Pistaziencreme"], ["", "Sahne"]]}, {"titel": "Popcorn mit Schokosoße", "untertitel": "und Meersalzflocken", "meta": ["ca. 12 l"], "schritte": ["Popcorn Beutel für Beutel nach Packungsanleitung zubereiten und auf Backpapier ausbreiten. Ungepoppte Körner aussortieren.", "Schokolade mit Kokosöl schmelzen und in Fäden über das Popcorn ziehen.", "Sofort die Meersalzflocken darüberstreuen.", "Ca. 30 Minuten fest werden lassen, in Stücke brechen und luftdicht aufbewahren."], "kat": "Süß", "unterkat": "", "id": "popcorn-mit-schokososse", "va": true, "zutaten": [["4–5 Beutel", "süßes Mikrowellenpopcorn (à ca. 90 g)"], ["250 g", "Zartbitterschokolade oder Kuvertüre"], ["1 EL", "Kokosöl"], ["2 TL", "Meersalzflocken"]]}, {"titel": "Granola", "meta": ["Kombi 175 °C · 15 % Dampf · 15 Min.", "3 Backbleche"], "karte": "Für „Granola-la-la“", "schritte": ["Trockene und flüssige Zutaten getrennt mischen.", "Zusammengeben, auf 3 Backbleche verteilen und schön flach drücken.", "Bei 175 °C und 15 % Dampf 15 Minuten backen, nach 10 Minuten wenden.", "Gut auskühlen lassen, erst dann klein bröseln und verräumen."], "kat": "Frühstück", "unterkat": "Ofen", "id": "granola", "va": false, "zutaten": [["#", "trocken"], ["720 g", "Haferflocken"], ["180 g", "Sonnenblumenkerne"], ["100 g", "Mohn"], ["250 g", "Mandeln, gehackt"], ["80 g", "Walnüsse"], ["3 EL", "Zimt"], ["#", "flüssig"], ["500 g", "Sauerteig-Starter"], ["500 g", "Ahornsirup"], ["250 g", "Öl"]]}, {"titel": "Karamellisierte Pekannüsse", "meta": ["150 °C · 0 % Dampf · ca. 10 Min."], "schritte": ["Im Topf mischen und auf einem Blech verteilen.", "Bei 150 °C und 0 % Dampf ca. 10 Minuten backen."], "kat": "Frühstück", "unterkat": "Ofen", "id": "karamellisierte-pekannuesse", "va": false, "zutaten": [["1 Teil", "Pekannüsse"], ["½ Teil", "Honig, flüssig"]]}, {"titel": "Karamellisierte Mandeln", "schritte": ["Wie die Pekannüsse, zusätzlich mit Meersalz."], "kat": "Frühstück", "unterkat": "Ofen", "id": "karamellisierte-mandeln", "va": false}, {"titel": "Porridge", "karte": "Für „Let it Zimt“", "schritte": ["Milch aufkochen.", "Haferflocken, Vanillezucker und Zimt bei niedriger Hitze hinzufügen und stetig rühren."], "kat": "Frühstück", "unterkat": "süß", "id": "porridge", "va": false, "tabelle": {"kopf": ["", "ca. 4 Portionen", "ca. 2 Portionen"], "zeilen": [["Milch", "1 l", "500 ml"], ["Haferflocken", "160 g", "80 g"], ["Vanillezucker", "50 g (5 EL)", "3 EL"], ["Zimt", "10 g (1 EL)", "½ EL"]]}}, {"titel": "Bratapfelkompott", "meta": ["Ofen 190 °C · 0 % Dampf · 15 Min."], "karte": "Für „Let it Zimt“ und „Der Teufel trägt Bratapfel“", "schritte": ["Die gefrorenen TK-Äpfel auf Blechen verteilen.", "Zimt und Zucker darüber geben.", "15 Minuten bei 190 °C und 0 % Dampf backen.", "Apfelsaft im Topf aufkochen.", "Ein wenig Apfelsaft mit der Stärke mischen und unterrühren.", "Dann zu den Äpfeln geben."], "kat": "Frühstück", "unterkat": "süß", "id": "bratapfelkompott", "va": false, "zutaten": [["2 Beutel", "TK-Äpfel"], ["", "Zimt und Zucker"], ["1 l", "Apfelsaft"], ["50 g", "Stärke"]]}, {"titel": "Kirschkompott", "karte": "Für „Granola-la-la“", "schritte": ["Ein wenig Kirschsaft mit der Stärke vermischen.", "Kirschen mit dem Kirschsaft, Zucker und Zimt aufkochen.", "Die Stärkemischung einrühren.", "Einen Schuss Zitronensaft dazugeben."], "kat": "Kompott", "unterkat": "", "id": "kirschkompott", "va": false, "zutaten": [["1 Dose", "Sauerkirschen (4,1 kg netto)"], ["300 g", "Speisestärke"], ["420 g", "Zucker"], ["4 EL", "Zimt"], ["", "Zitronensaft"]]}, {"titel": "Rhabarberkompott", "schritte": ["Rhabarber mit Zucker, Vanillezucker, Zimt und einem Schuss Wasser einmal aufkochen.", "Mit Deckel stürzen.", "Stärke mit Wasser anrühren und dazugeben."], "kat": "Kompott", "unterkat": "", "id": "rhabarberkompott", "va": false, "zutaten": [["1 Teil", "Rhabarber, geputzt und geschält"], ["2/6 Teil", "Zucker"], ["1/6 Teil", "Vanillezucker"], ["", "Zimt"], ["", "1 Schuss Wasser"], ["", "Stärke und Wasser"]]}, {"titel": "Ingwer-Sirup", "schritte": ["Die Schalen der Zitronen und Orangen abreiben.", "Ingwer samt Schale klein schneiden.", "In den Zucker einlegen und ca. 2 Stunden ziehen lassen.", "Währenddessen Zitronen und Orangen auspressen.", "Das Wasser zur Zuckermasse geben und 1 Stunde sieden lassen.", "Den Sud sieben, dann den Zitronen- und Orangensaft hinzugeben."], "kat": "Sirup", "unterkat": "", "id": "ingwer-sirup", "va": false, "zutaten": [["600 g", "Bio-Ingwer"], ["6", "Bio-Zitronen"], ["6", "Bio-Orangen"], ["3 kg", "Zucker"], ["3 l", "Wasser"]]}, {"titel": "Pflaumen-Sirup", "schritte": ["Pflaumen mit Wasser, Zucker, Zimt, Sternanis, Nelken und Zitronenschale in einen großen Topf geben.", "Langsam erhitzen und anschließend ca. 20–25 Minuten sanft köcheln lassen.", "Die Pflaumen mit dem Kartoffelstampfer etwas zerdrücken.", "Vom Herd nehmen und 10–15 Minuten ziehen lassen.", "Durch ein Haarsieb abseihen. Nicht zu stark drücken, sonst wird der Sirup trüb.", "Zitronensaft und eine kleine Prise Salz einrühren."], "kat": "Sirup", "unterkat": "", "id": "pflaumen-sirup", "va": false, "zutaten": [["4 kg", "Pflaumen, entsteint"], ["2,4 kg", "Zucker"], ["2,8 l", "Wasser"], ["", "Zimtstangen"], ["4", "Zitronen: Schale und 150 ml Saft"], ["4", "Sternanis"], ["8", "Nelken"], ["1 kleine Prise", "Salz"], ["3–4", "dünne Scheiben Ingwer"]]}, {"titel": "Pumpkin Spice Sirup", "meta": ["ergibt eine Spritzflasche"], "schritte": ["Kürbis schälen, klein schneiden und 10 Minuten in den Backofen.", "In den Topf geben und mit den übrigen Zutaten aufkochen.", "Pürieren und absieben."], "hinweis": "Am Rand des Zettels steht außerdem „1,4 l“ und „1,1 kg“.", "kat": "Getränke", "unterkat": "", "id": "pumpkin-spice-sirup", "va": false, "tabelle": {"kopf": ["", "Grundrezept", "Spritzflasche"], "zeilen": [["Kürbispüree", "150 g", "375 g (ca. ½ Kürbis)"], ["Wasser", "160 ml", "400 ml"], ["brauner Zucker", "130 g", "325 g"], ["Zimt", "½ EL", ""], ["Nelken", "4–5 Stück", ""], ["dazu: Muskat, Ingwer, Vanillezucker"]]}}, {"titel": "Cold Foam Honig-Espresso", "meta": ["ca. 20 Min. schlagen"], "schritte": ["Den Honig aufschlagen.", "Die Espresso-Shots dazugeben und kalt schlagen (ca. 20 Minuten)."], "kat": "Getränke", "unterkat": "", "id": "cold-foam-honig-espresso", "va": false, "zutaten": [["400 g", "Honig"], ["8 Shots", "Espresso"]]}, {"titel": "Gemüse-Quiche", "meta": ["1 Blech GN 1/1 (65 mm)", "24 Stücke", "Kombi 170 °C Heißluft · 35–40 Min."], "karte": "Zuletzt für Geburtstag Edmond, 21.11.2026", "schritte": ["Mehl, Butter, Ei und Salz zügig verkneten, Wasser nur nach Bedarf. Flach drücken und in Folie kühl stellen.", "Lauch längs halbieren, gründlich waschen und in Ringe schneiden. Paprika und Zucchini in 1 cm große Würfel schneiden.", "Lauch in Öl 3 Minuten dünsten, Paprika und Zucchini 3 Minuten mitbraten, leicht salzen. Abkühlen und gut abtropfen lassen.", "Guss verrühren, Käse reiben. Teig, Gemüse, Guss und Käse getrennt kühl lagern (geht am Vortag).", "Teig 10 Minuten antemperieren, auf Backpapier in GN-Größe ca. 3 mm dünn ausrollen und mit dem Papier ins GN 1/1 legen. Rand ca. 3 cm hochziehen, Boden mit der Gabel einstechen.", "Gemüse und Käse verteilen, Guss darübergießen.", "Bei 170 °C Heißluft 35–40 Minuten auf der untersten Schiene backen, bis der Guss gestockt und goldbraun ist. Auskühlen lassen.", "In 24 Stücke schneiden (4 × 6) und vor dem Servieren 8 Minuten bei 150 °C erwärmen."], "kat": "Herzhaft", "unterkat": "Ofen", "id": "gemuese-quiche", "va": true, "zutaten": [["#", "Mürbeteig"], ["400 g", "Weizenmehl Type 405"], ["200 g", "Butter, kalt, gewürfelt"], ["1", "Ei"], ["1 TL", "Salz"], ["3–4 EL", "kaltes Wasser"], ["#", "Füllung"], ["500 g", "Lauch"], ["400 g", "Paprika, rot"], ["400 g", "Zucchini"], ["1 EL", "Öl"], ["250 g", "Bergkäse, gerieben"], ["#", "Guss"], ["8", "Eier"], ["400 ml", "Schlagsahne"], ["200 g", "Crème fraîche"], ["1 TL", "Salz, dazu Pfeffer und Muskat"]]}, {"titel": "Burger: Belag und Aufbau", "meta": ["24 Beef + 12 Avocado = 72 Hälften", "Kombi 140 °C · Kern 72 °C"], "karte": "Zuletzt für das Gilmore-Girls-Buffet, 02.10.2026", "schritte": ["Pattys im Kombi-Modus bei 140 °C 12–15 Minuten regenerieren, bis zum Kern 72 °C. Beef und vegan auf getrennten Blechen.", "In den letzten 2 Minuten den Cheddar auf die Beef-Pattys legen.", "Beef: Brötchen unten, Mayo, Patty mit Cheddar, Gurken, Zwiebeln, Tomate, Deckel.", "Avocado: großes veganes Brötchen, vegane Mayo, Patty, Chutney, Zwiebeln, Tomate (bei großen Pattys 2 Scheiben), Deckel.", "Jeden Burger mit 2 Pickern fixieren und mittig durchschneiden, sodass jede Hälfte einen Picker hat.", "Direkt in die vorgeheizten Chafing-Dishes setzen, Schnittfläche nach oben. Je später sie gebaut werden, desto besser."], "kat": "Herzhaft", "unterkat": "Buffet", "id": "burger-belag-und-aufbau", "va": true, "zutaten": [["#", "für beide"], ["36", "Brötchen (24 normale, 12 große vegane)"], ["1 kg", "Tomaten, in Scheiben"], ["800 g", "eingelegte rote Zwiebeln"], ["72", "Picker"], ["#", "24 Beef Cheeseburger"], ["24", "Beef-Pattys"], ["24 Scheiben", "Cheddar"], ["ca. 70 Scheiben", "saure Gurke (3 pro Burger)"], ["360 g", "Mayonnaise (15 g pro Burger)"], ["#", "12 Avocadoburger"], ["12", "große Avocado-Pattys"], ["250 g", "vegane Mayonnaise (20 g pro Burger)"], ["300 g", "Aprikosen-Chutney (25 g pro Burger)"]]}, {"titel": "Kartoffelwedges", "untertitel": "vegan", "meta": ["5 kg · ca. 100 g pro Gast", "Dampf 100 °C, dann 230 °C Heißluft"], "schritte": ["Kartoffeln gründlich waschen und mit Schale längs in 8 Spalten schneiden. Bis zum Vorgaren in kaltes Wasser legen.", "In gelochten GN-Blechen bei 100 °C Dampf 8–10 Minuten vorgaren. Sie sollen noch fest sein.", "10 Minuten ausdampfen lassen, dann mit Öl und Gewürzen (ohne Salz) mischen.", "Einlagig auf 5 GN-Bleche mit Backpapier verteilen.", "Bei 230 °C Heißluft 20–25 Minuten backen, Lüfter hoch, Klappe offen.", "Salzen und ohne Deckel ins Chafing-Dish geben, sonst werden sie weich."], "kat": "Beilagen", "unterkat": "", "id": "kartoffelwedges", "va": true, "zutaten": [["5 kg", "Kartoffeln, vorwiegend festkochend"], ["150 ml", "Rapsöl"], ["2 EL", "Paprika edelsüß"], ["1 EL", "Paprika geräuchert"], ["1 EL", "Knoblauchpulver"], ["1 EL", "Rosmarin oder Thymian, getrocknet"], ["2 EL", "Salz (erst nach dem Backen), dazu Pfeffer"]]}, {"titel": "Truthahnsandwiches", "untertitel": "mit Frischkäse, Rucola und Preiselbeeren", "meta": ["46 Stück à ca. 10 cm"], "schritte": ["Baguettes längs aufschneiden.", "Unterseite mit Frischkäse bestreichen, Oberseite dünn mit Preiselbeeren.", "Truthahn und Rucola darauflegen und zuklappen.", "Jedes Baguette in 6 Stücke schneiden und mit Pickern fixieren.", "Abdecken und kühl stellen. Nicht zu früh belegen, sonst weicht das Brot durch."], "kat": "Herzhaft", "unterkat": "Buffet", "id": "truthahnsandwiches", "va": true, "zutaten": [["8", "Baguettes, frisch"], ["1,2 kg", "Truthahnbrust-Aufschnitt"], ["600 g", "Frischkäse, mit Salz und Pfeffer glattgerührt"], ["350 g", "Preiselbeeren (Glas)"], ["150 g", "Rucola"], ["46", "Picker"]]}, {"titel": "Pulled-Pork-Sandwiches", "meta": ["25 Stück aus 5 Baguettes", "Kombi-Dampf 130 °C · Kern 72 °C"], "schritte": ["Romana waschen, trocken schleudern und in handgroße Blätter zupfen.", "Pulled Pork flach in ein GN 1/1 geben und abgedeckt bei Kombi-Dampf 130 °C ca. 12–15 Minuten erwärmen, bis zum Kern 72 °C.", "Baguettes längs aufschneiden, nicht ganz durch. Unterseite mit Frischkäse bestreichen, Salatblätter darauf.", "Je ca. 400 g warmes Pulled Pork pro Baguette, rote Zwiebeln und Honig-Senf-Soße darüber, zuklappen.", "Jedes Baguette in 5 Stücke schneiden, Picker durch, ins vorgeheizte Chafing-Dish. Deckel nur halb schließen, damit das Brot nicht durchweicht."], "kat": "Herzhaft", "unterkat": "Buffet", "id": "pulled-pork-sandwiches", "va": true, "zutaten": [["2 kg", "Pulled Pork, gezupft"], ["5", "Vollkornbaguettes"], ["300 g", "Frischkäse natur"], ["1 Kopf", "Romanasalat"], ["250 g", "eingelegte rote Zwiebeln"], ["250 ml", "Honig-Senf-Soße"], ["25", "Picker"]]}, {"titel": "Süßkartoffeltaler", "untertitel": "mit Honig-Feta, Preiselbeeren und Thymian", "meta": ["ca. 95 Taler", "Kombi 200 °C Heißluft · 20–25 Min."], "schritte": ["Süßkartoffeln waschen und mit Schale in 1 cm dicke Scheiben schneiden. Die spitzen Enden aussortieren (für Suppe oder Personalessen).", "Mit Öl, Salz und Pfeffer mischen und einlagig auf 3–4 GN-Bleche mit Backpapier legen.", "Bei 200 °C Heißluft 20–25 Minuten backen, bis sie weich sind und die Ränder Farbe haben. Auf dem Blech abkühlen lassen.", "Feta mit Honig, Öl, Pfeffer und der Hälfte der Thymianblättchen grob zerdrücken.", "Jeden Taler mit Honig-Feta und ½ TL Preiselbeeren belegen, mit Thymian bestreuen und mit etwas Honig beträufeln."], "kat": "Häppchen", "unterkat": "", "id": "suesskartoffeltaler", "va": true, "zutaten": [["3,5 kg", "Süßkartoffeln, schlank und gleichmäßig"], ["100 ml", "Olivenöl"], ["2 TL", "Salz, dazu Pfeffer"], ["#", "Belag"], ["400 g", "Feta"], ["3 EL", "Honig, dazu etwas zum Beträufeln"], ["1 EL", "Olivenöl"], ["300 g", "Preiselbeeren (Glas)"], ["1 Bund", "Thymian"]]}, {"titel": "Crostini mit Kürbis-Feta-Dip", "untertitel": "und Serrano", "meta": ["ca. 95 Stück", "Hokkaido 200 °C · Crostini 180 °C Heißluft"], "schritte": ["Hokkaido entkernen, würfeln und im Kombi bei 200 °C Heißluft 25 Minuten rösten. Abkühlen lassen.", "Baguettes schräg in 1 cm dicke Scheiben schneiden, mit Öl bepinseln und bei 180 °C Heißluft 8–10 Minuten rösten. Luftdicht aufbewahren.", "Feta mit Joghurt glatt mixen. Kürbis, Honig, Thymian und Pfeffer zugeben und cremig mixen. Mindestens 30 Minuten kühlen.", "Kurz vor dem Servieren den Dip auf die Crostini streichen, je ein halbes Blatt Serrano darauflegen, mit Thymian bestreuen und mit etwas Honig beträufeln."], "kat": "Häppchen", "unterkat": "", "id": "crostini-mit-kuerbis-feta-dip", "va": true, "zutaten": [["4", "Baguettes (dürfen vom Vortag sein)"], ["150 ml", "Olivenöl"], ["#", "Dip"], ["1 kg", "Hokkaido (ergibt ca. 600 g Püree)"], ["550 g", "Feta, abgetropft"], ["150 g", "griechischer Joghurt"], ["4–5 EL", "Honig, dazu etwas zum Beträufeln"], ["2½ TL", "Thymian, getrocknet"], ["", "schwarzer Pfeffer"], ["#", "Belag"], ["350 g", "Serranoschinken (ca. 50 Scheiben)"], ["1 Bund", "Thymian"]]}, {"titel": "Lachs auf Gurke", "untertitel": "mit Meerrettichcreme", "meta": ["50 Stück"], "schritte": ["Frischkäse, Meerrettich, Zitronensaft und die Hälfte des Abriebs glatt rühren, salzen, pfeffern und kühl stellen. Geht am Vortag.", "Erst kurz vor dem Servieren: Gurken waschen, Enden abschneiden, in 1 cm dicke Scheiben schneiden (ca. 17 pro Gurke). Auf Küchenpapier legen und oben trocken tupfen.", "Die Creme mit Spritzbeutel und Sterntülle als Tupfen auf jede Scheibe setzen.", "Lachs in Streifen schneiden, zu kleinen Röschen drehen und auf die Creme setzen.", "Dillspitzen, restlichen Zitronenabrieb und etwas Pfeffer darüber. Kühl halten."], "kat": "Häppchen", "unterkat": "", "id": "lachs-auf-gurke", "va": true, "zutaten": [["3", "Salatgurken"], ["550 g", "Räucherlachs"], ["1 Bund", "Dill"], ["#", "Meerrettichcreme"], ["375 g", "Frischkäse natur"], ["55 g", "Meerrettich, gerieben (Glas)"], ["1", "Zitrone, Saft und Abrieb"], ["", "Salz, Pfeffer"]]}, {"titel": "Rote-Bete-Linsensalat", "untertitel": "vegan", "meta": ["ca. 2,8 kg"], "schritte": ["Linsen abspülen und 20–25 Minuten bissfest kochen. Abgießen und noch warm mit Öl, Zitrone, Salz und Pfeffer mischen, so ziehen sie das Dressing auf.", "Rote Bete würfeln. Zwiebeln in etwas Öl glasig anschwitzen.", "Alles mit der gehackten Petersilie mischen und abschmecken. Bei Bedarf Zitrone und Öl nachgeben, Linsen schlucken viel.", "Walnüsse und Granatapfelkerne erst beim Anrichten darüberstreuen."], "kat": "Salate", "unterkat": "", "id": "rote-bete-linsensalat", "va": true, "zutaten": [["600 g", "Linsen, grün oder braun"], ["900 g", "Rote Bete, vorgegart (vakuumiert)"], ["3", "kleine Zwiebeln, fein gehackt"], ["3 Bund", "glatte Petersilie"], ["9 EL", "Olivenöl"], ["6 EL", "Zitronensaft"], ["", "Salz, Pfeffer"], ["150 g", "Walnüsse, geröstet, grob gehackt"], ["2", "Granatäpfel (ca. 250 g Kerne)"]]}, {"titel": "Coleslaw", "meta": ["ca. 3,5 kg", "mindestens 2 Std. kühlen"], "schritte": ["Kohl in feine Streifen hobeln, Möhren grob raspeln, Zwiebeln fein schneiden. Mit der Küchenmaschine geht es am schnellsten.", "Gemüse kräftig salzen und ca. 5 Minuten kneten, bis es weich wird. 15 Minuten ziehen lassen.", "Die Flüssigkeit über einem Sieb abgießen und das Gemüse gut ausdrücken.", "Schmand, Mayo, Zitronensaft, Senf und Zucker verrühren und unterheben. Mit Salz abschmecken.", "Zugedeckt mindestens 2 Stunden kühlen."], "kat": "Salate", "unterkat": "", "id": "coleslaw", "va": true, "zutaten": [["2,1 kg", "Weißkohl"], ["600 g", "Möhren"], ["3", "Zwiebeln"], ["", "Salz"], ["#", "Dressing"], ["300 g", "Schmand"], ["300 g", "Mayonnaise"], ["6 EL", "Zitronensaft"], ["3 TL", "Senf"], ["3 TL", "Zucker"]]}, {"titel": "Rotkohlsalat", "untertitel": "mit Sellerie, Apfel, Sesam und Schafskäse", "meta": ["ca. 2 kg", "über Nacht ziehen lassen"], "schritte": ["Rotkohl vierteln, Strunk herausschneiden und sehr fein hobeln (Küchenmaschine).", "Mit dem Salz 5 Minuten kräftig kneten, bis er weicher wird.", "Dressing verrühren und mit dem Kohl mischen. Abgedeckt kühl stellen, über Nacht zieht er durch.", "Am Serviertag Sellerie in feine schräge Scheiben und Äpfel in feine Stifte schneiden und untermischen, damit beides knackig bleibt.", "Abschmecken, in die Schüssel geben, Schafskäse darüberbröseln, Sesam und gehackte Petersilie darüber."], "kat": "Salate", "unterkat": "", "id": "rotkohlsalat", "va": true, "zutaten": [["1,3 kg", "Rotkohl (1 mittlerer Kopf)"], ["2 TL", "Salz"], ["4 Stangen", "Staudensellerie (ca. 300 g)"], ["2", "säuerliche Äpfel, z. B. Elstar"], ["200 g", "Schafskäse (Feta), zerbröselt"], ["50 g", "Sesam, geröstet"], ["30 g", "glatte Petersilie"], ["#", "Dressing"], ["80 ml", "Apfelessig"], ["80 ml", "Rapsöl"], ["2 EL", "Honig"], ["1 TL", "Zucker, dazu Pfeffer"]]}, {"titel": "Rote-Bete-Carpaccio", "untertitel": "mit Birne und karamellisierten Pekannüssen", "meta": ["1 große Platte · ca. 30 Portionen"], "schritte": ["Mit Handschuhen die Rote Bete mit der Mandoline hauchdünn hobeln und dachziegelartig auf eine große Platte legen. Mit Folie abdecken, kühl stellen.", "Dressing verrühren.", "Kurz vor dem Servieren Birnen vierteln, entkernen, in dünne Spalten schneiden, mit etwas Zitronensaft beträufeln und auf der Roten Bete verteilen.", "Rucola darüber, Pekannüsse grob hacken und darüberstreuen. Dressing erst direkt vor dem Servieren darüber, dann Meersalz und Pfeffer."], "kat": "Salate", "unterkat": "", "id": "rote-bete-carpaccio", "va": true, "zutaten": [["700 g", "Rote Bete, vorgegart (vakuumiert)"], ["2", "Birnen, reif, aber fest"], ["60 g", "Rucola"], ["60 g", "karamellisierte Pekannüsse"], ["#", "Dressing"], ["50 ml", "Olivenöl nativ extra"], ["30 ml", "Balsamico bianco"], ["1 EL", "Honig"], ["½", "Zitrone, Saft"], ["", "Salz, Pfeffer, Meersalzflocken"]]}];
+DATA.push(...[
+ {
+  "titel": "Honigmandeln (Serviceregel)",
+  "id": "bar-honigmandeln",
+  "kat": "Regel",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Zu jeder Kaffeespezialität, die mit Espresso zubereitet wird, zwei Honigmandeln auf den Löffel legen."
+  ]
+ },
+ {
+  "titel": "Espresso",
+  "id": "bar-espresso",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Espressoshot in die Espressotasse geben."
+  ]
+ },
+ {
+  "titel": "Espresso Doppio",
+  "id": "bar-espresso-doppio",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "2 Espressoshots in eine kleine Kaffeetasse geben."
+  ]
+ },
+ {
+  "titel": "Espresso Macchiato",
+  "id": "bar-espresso-macchiato",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Espressoshot in die Espressotasse geben.",
+   "Einen kleinen Schuss Milch dazugeben.",
+   "Mit einem kleinen Klecks Milchschaum abschließen."
+  ]
+ },
+ {
+  "titel": "Americano",
+  "id": "bar-americano",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Zuerst heißes Wasser in die Tasse geben.",
+   "Anschließend 1 Espressoshot direkt in die Tasse laufen lassen.",
+   "Dadurch bleibt die Crema möglichst gut erhalten."
+  ]
+ },
+ {
+  "titel": "Cappuccino",
+  "id": "bar-cappuccino",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Espressoshot in die Cappuccinotasse geben.",
+   "Mit aufgeschäumter Milch auffüllen."
+  ]
+ },
+ {
+  "titel": "Latte Macchiato",
+  "id": "bar-latte-macchiato",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Das Glas mit aufgeschäumter Milch füllen.",
+   "1 Espressoshot langsam in die Milch hineingießen."
+  ]
+ },
+ {
+  "titel": "Filterkaffee",
+  "id": "bar-filterkaffee",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Schwarzen Filterkaffee ausschenken.",
+   "Ein kleines Milchkännchen nur auf Nachfrage dazugeben."
+  ]
+ },
+ {
+  "titel": "Milchkaffee",
+  "id": "bar-milchkaffee",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Espressoshot in eine große Tasse geben.",
+   "Mit Milchschaum auffüllen."
+  ]
+ },
+ {
+  "titel": "Moccachino",
+  "id": "bar-moccachino",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Espressoshot in eine große Tasse geben.",
+   "1 TL Schokodrops dazugeben.",
+   "Einen kleinen Schuss heiße Milch dazugeben.",
+   "Mit dem kleinen Handaufschäumer gut vermengen, bis die Schokolade geschmolzen ist.",
+   "Mit aufgeschäumter Milch auffüllen."
+  ]
+ },
+ {
+  "titel": "Affogato al Caffè",
+  "id": "bar-affogato-al-caffe",
+  "kat": "Kaffee heiß",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Kugel Speiseeis – meist Vanille – in eine kleine Kaffeetasse geben.",
+   "1 Espressoshot langsam über die Eiskugel gießen."
+  ]
+ },
+ {
+  "titel": "Iced Latte",
+  "id": "bar-iced-latte",
+  "kat": "Kaffee kalt",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Glas mit Eiswürfeln füllen.",
+   "Kalte Milch dazugeben.",
+   "Etwa zwei Finger breit Abstand zum Glasrand lassen.",
+   "2 Espressoshots langsam hineingießen."
+  ],
+  "hinweis": "Aufgrund der Eiswürfel und des zusätzlichen Wassers werden 2 Shots verwendet."
+ },
+ {
+  "titel": "Eiscafé",
+  "id": "bar-eiscaf",
+  "kat": "Kaffee kalt",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "1 Kugel Speiseeis – meist Vanille – in einen 0,4-l-Tumbler geben.",
+   "Mit Milch auffüllen.",
+   "Etwa zwei Finger breit Abstand zum Glasrand lassen.",
+   "1 Espressoshot langsam über die Eiskugel gießen.",
+   "Mit einer Sigarette-Waffel dekorieren."
+  ]
+ },
+ {
+  "titel": "Iced Schokolade",
+  "id": "bar-iced-schokolade",
+  "kat": "Kaffee kalt",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "2 TL Schokodrops in den Shaker geben.",
+   "Etwas warme Milch dazugeben und die Schokolade darin schmelzen lassen.",
+   "Eiswürfel in den Shaker geben.",
+   "Kräftig shaken.",
+   "1 Kugel Speiseeis – meist Vanille – in einen 0,3-l-Tumbler geben.",
+   "Die Iced Schokolade durch ein Sieb über die Eiskugel abseihen.",
+   "Mit Sahne und einer Sigarette-Waffel dekorieren."
+  ],
+  "hinweis": "Die Eiswürfel bleiben im Shaker und kommen nicht mit ins Glas."
+ },
+ {
+  "titel": "Babyccino",
+  "id": "bar-babyccino",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Espressotasse mit warmer Milch füllen."
+  ]
+ },
+ {
+  "titel": "Heiße Schokolade",
+  "id": "bar-heisse-schokolade",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "2 TL Schokodrops in die gelbe Tasse geben.",
+   "Mit etwas heißer Milch aufgießen und die Schokolade schmelzen lassen.",
+   "Mit dem Mini-Aufschäumer gut vermengen.",
+   "Mit heißer Milch auffüllen.",
+   "Mit einer Sigarette-Waffel dekorieren."
+  ]
+ },
+ {
+  "titel": "Heiße Milch mit Honig",
+  "id": "bar-heisse-milch-mit-honig",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Heiße Milch in die gelbe Tasse geben.",
+   "Einen TL mit Honig befüllen.",
+   "Den Honiglöffel in den kleinen Glasbehälter legen."
+  ]
+ },
+ {
+  "titel": "Matcha Latte",
+  "id": "bar-matcha-latte",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Milchschaum ins Glas geben.",
+   "3 g Matcha mit einem Schuss Wasser und dem Matcha-Set aufrühren.",
+   "Falls der Matcha noch zu dickflüssig ist, einen weiteren Schuss Wasser dazugeben.",
+   "Den flüssigen Matcha wie einen Espressoshot langsam in den Milchschaum gießen."
+  ]
+ },
+ {
+  "titel": "Iced Matcha",
+  "id": "bar-iced-matcha",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Glas mit Eiswürfeln füllen.",
+   "Mit kalter Milch auffüllen.",
+   "Etwa zwei Finger breit Abstand zum Glasrand lassen.",
+   "3 g Matcha mit einem Schuss heißem Wasser und dem Matcha-Set aufrühren.",
+   "Falls der Matcha noch zu dickflüssig ist, einen weiteren Schuss Wasser dazugeben.",
+   "Flüssigen Matcha ins Glas gießen."
+  ]
+ },
+ {
+  "titel": "Iced Strawberry Matcha Latte",
+  "id": "bar-iced-strawberry-matcha-latte",
+  "kat": "Matcha",
+  "bar": true,
+  "va": false,
+  "schritte": [
+   "Glas mit Eiswürfeln füllen.",
+   "Kalte Milch dazugeben.",
+   "Etwa zwei Finger breit Abstand zum Glasrand lassen.",
+   "3 g Matcha mit einem Schuss heißem Wasser und dem Matcha-Set aufrühren.",
+   "Falls der Matcha noch zu dickflüssig ist, einen weiteren Schuss Wasser dazugeben.",
+   "3 kurze Sekunden Erdbeerpüree ins Glas geben.",
+   "Flüssigen Matcha ins Glas gießen."
+  ]
+ },
+ {
+  "titel": "Birnen Pflaumen Sparkle",
+  "id": "bar-birnen-pflaumen-sparkle",
+  "kat": "Alkoholfrei",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "1 cl",
+    "Zitronensaft"
+   ],
+   [
+    "3 cl",
+    "Birne"
+   ],
+   [
+    "2 cl",
+    "Pflaumensirup"
+   ],
+   [
+    "1",
+    "Spritzer Tonic"
+   ],
+   [
+    "",
+    "ggf. Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Zitronensaft, Birne und Pflaumensirup dazugeben",
+   "Einen Spritzer Tonic dazu",
+   "Ggf. mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: getrocknete Birnenscheibe"
+ },
+ {
+  "titel": "Martini Vibrante",
+  "id": "bar-martini-vibrante",
+  "kat": "Alkoholfrei",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "8 cl",
+    "Martini Vibrante"
+   ],
+   [
+    "10 cl",
+    "Tonic"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Martini Vibrante und Tonic dazugeben",
+   "Mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Orangenscheibe"
+ },
+ {
+  "titel": "Honey Lemon Fizz",
+  "id": "bar-honey-lemon-fizz",
+  "kat": "Alkoholfrei",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "3 cl",
+    "Honigsirup"
+   ],
+   [
+    "3 cl",
+    "Limo-Base"
+   ],
+   [
+    "4 cl",
+    "Tonic"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Honigsirup, Limo-Base und Tonic dazugeben",
+   "Mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenzeste"
+ },
+ {
+  "titel": "Aperol Spritz",
+  "id": "bar-aperol-spritz",
+  "kat": "Aperitif",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "6 cl",
+    "Aperol"
+   ],
+   [
+    "12 cl",
+    "Prosecco"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Aperol und Prosecco dazugeben",
+   "Mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Orangenscheibe"
+ },
+ {
+  "titel": "Lavendel Spritz",
+  "id": "bar-lavendel-spritz",
+  "kat": "Aperitif",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "3 cl",
+    "Lavendelsirup"
+   ],
+   [
+    "1 cl",
+    "Zitronensaft"
+   ],
+   [
+    "9 cl",
+    "Prosecco"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Lavendelsirup, Zitronensaft und Prosecco dazugeben",
+   "Mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenzeste"
+ },
+ {
+  "titel": "Wildberry Lillet",
+  "id": "bar-wildberry-lillet",
+  "kat": "Aperitif",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "5 cl",
+    "Lillet"
+   ],
+   [
+    "15 cl",
+    "TH Wildberry"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Lillet und TH Wildberry dazugeben",
+   "Umrühren",
+   "Mit 2 TL Beeren garnieren",
+   "Latte-Löffel ins Glas geben"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: 2 TL Beeren (TK)"
+ },
+ {
+  "titel": "Sarti Spritz",
+  "id": "bar-sarti-spritz",
+  "kat": "Aperitif",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "6 cl",
+    "Sarti"
+   ],
+   [
+    "10 cl",
+    "Prosecco"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Sarti und Prosecco dazugeben",
+   "Mit Soda auffüllen",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Limettenscheiben"
+ },
+ {
+  "titel": "Birnen Pflaumen Spritz",
+  "id": "bar-birnen-pflaumen-spritz",
+  "kat": "Aperitif",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "2 cl",
+    "Pflaumensirup"
+   ],
+   [
+    "3 cl",
+    "Birne"
+   ],
+   [
+    "1 cl",
+    "Zitronensaft"
+   ],
+   [
+    "9 cl",
+    "Prosecco"
+   ],
+   [
+    "1",
+    "Spritzer Soda"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Aperol-Menge Eis füllen",
+   "Pflaumensirup, Birne, Zitronensaft und Prosecco dazugeben",
+   "Einen Spritzer Soda dazu",
+   "Umrühren",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: getrocknete Birnenscheibe"
+ },
+ {
+  "titel": "Gin Basil Smash",
+  "id": "bar-gin-basil-smash",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "10",
+    "Basilikumblätter"
+   ],
+   [
+    "2 cl",
+    "Zitronensaft"
+   ],
+   [
+    "2 cl",
+    "Zuckersirup"
+   ],
+   [
+    "6 cl",
+    "Gin"
+   ]
+  ],
+  "schritte": [
+   "Im Shaker: Basilikum und Zitronensaft mit Stampfer andrücken",
+   "Viele kleine Eiswürfel, Zuckersirup und Gin dazugeben",
+   "45s stark shaken",
+   "Tumbler-Glas mit 1 Eis-Kugel",
+   "Mit Bar-Sieb abseihen",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Basilikumblätter, Strohhalm"
+ },
+ {
+  "titel": "Bee’s Knees",
+  "id": "bar-bees-knees",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "2 cl",
+    "Zuckersirup"
+   ],
+   [
+    "2 cl",
+    "Honigsirup"
+   ],
+   [
+    "6 cl",
+    "Gin"
+   ]
+  ],
+  "schritte": [
+   "Im Shaker: viele kleine Eiswürfel",
+   "Zuckersirup, Honigsirup und Gin dazugeben",
+   "30s shaken",
+   "Tumbler-Glas mit 1 Eis-Kugel",
+   "Mit Barsieb abseihen",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenzeste, Strohhalm"
+ },
+ {
+  "titel": "Negroni",
+  "id": "bar-negroni",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "3 cl",
+    "Wermut"
+   ],
+   [
+    "3 cl",
+    "Campari"
+   ],
+   [
+    "3 cl",
+    "Gin"
+   ]
+  ],
+  "schritte": [
+   "Im Shaker-Becher: viele kleine Eiswürfel",
+   "Wermut, Campari und Gin dazugeben",
+   "30s mit Barlöffel umrühren",
+   "Tumbler-Glas mit 1 Eis-Kugel",
+   "Mit Barsieb abseihen",
+   "Zitronenzeste über dem Drink ausdrücken, über den Glasrand reiben & ins Glas geben"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenzeste"
+ },
+ {
+  "titel": "Espresso Martini",
+  "id": "bar-espresso-martini",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "0,5 cl",
+    "Zuckersirup"
+   ],
+   [
+    "2 cl",
+    "Kahlúa"
+   ],
+   [
+    "4 cl",
+    "Vodka"
+   ],
+   [
+    "1",
+    "Espresso-Shot"
+   ]
+  ],
+  "schritte": [
+   "Espresso-Shot ziehen",
+   "Im Shaker: viele kleine Eiswürfel",
+   "Zuckersirup, Kahlúa, Vodka und Espresso dazugeben",
+   "45s stark shaken",
+   "In Martini-Glas mit Barsieb abseihen – kein Eis",
+   "3 Kaffeebohnen sanft auflegen"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: 3 Kaffeebohnen"
+ },
+ {
+  "titel": "Glenlivet",
+  "id": "bar-glenlivet",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "5 cl",
+    "Glenlivet"
+   ],
+   [
+    "3 cl",
+    "Zitronensaft"
+   ],
+   [
+    "2 cl",
+    "Honigsirup"
+   ],
+   [
+    "10 cl",
+    "Prosecco"
+   ]
+  ],
+  "schritte": [
+   "Im Shaker-Becher: viele kleine Eiswürfel",
+   "Glenlivet, Zitronensaft und Honigsirup dazugeben",
+   "30s mit Barlöffel umrühren",
+   "Tumbler-Glas mit 1 Eis-Kugel",
+   "Mit Tee-Sieb abseihen",
+   "10cl Prosecco dazu",
+   "Garnieren"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenzeste"
+ },
+ {
+  "titel": "Pflaume Rum Sour",
+  "id": "bar-pflaume-rum-sour",
+  "kat": "Cocktail",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "2 cl",
+    "Pflaumensirup"
+   ],
+   [
+    "1 cl",
+    "Zitronensaft"
+   ],
+   [
+    "4 cl",
+    "Pampero (dunkler Rum)"
+   ],
+   [
+    "1",
+    "Spritzer stilles Wasser"
+   ]
+  ],
+  "schritte": [
+   "0,3 Tumbler-Glas mit 1 Eis-Kugel",
+   "Pflaumensirup, Zitronensaft und Pampero dazugeben",
+   "Einen Spritzer stilles Wasser dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026"
+ },
+ {
+  "titel": "Moscow Mule",
+  "id": "bar-moscow-mule",
+  "kat": "Longdrink",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "2 cl",
+    "Limettensaft"
+   ],
+   [
+    "5 cl",
+    "Wodka"
+   ],
+   [
+    "",
+    "TH Spicy Ginger zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Long-Drink-Glas mit Eis auffüllen",
+   "Limettensaft und Wodka dazugeben",
+   "Mit TH Spicy Ginger auffüllen",
+   "Kurz durchrühren",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: langer Minzstängel & Limettenscheibe, Strohhalm"
+ },
+ {
+  "titel": "Mojito",
+  "id": "bar-mojito",
+  "kat": "Longdrink",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "2",
+    "Limettenviertel"
+   ],
+   [
+    "",
+    "Brauner Rohrzucker"
+   ],
+   [
+    "5 cl",
+    "Havana-Rum"
+   ],
+   [
+    "2 cl",
+    "Limettensaft"
+   ],
+   [
+    "2",
+    "lange Minzstängel"
+   ],
+   [
+    "",
+    "Soda zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Im Long-Drink-Glas: Limettenviertel und Rohrzucker mit Stampfer auspressen",
+   "Mit Eis auffüllen",
+   "Rum, Limettensaft und Minzstängel dazugeben",
+   "Mit Soda auffüllen",
+   "Leicht durchheben",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Limettenscheiben, Strohhalm"
+ },
+ {
+  "titel": "Gin Tonic",
+  "id": "bar-gin-tonic",
+  "kat": "Longdrink",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "5 cl",
+    "Gin"
+   ],
+   [
+    "12 cl",
+    "Tonic"
+   ]
+  ],
+  "schritte": [
+   "Weinglas mit Eis auffüllen",
+   "Gin dazugeben",
+   "Tonic vorsichtig dazugeben",
+   "Leicht durchheben",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Zitronenspalte, Strohhalm"
+ },
+ {
+  "titel": "Cuba Libre",
+  "id": "bar-cuba-libre",
+  "kat": "Longdrink",
+  "bar": true,
+  "va": false,
+  "zutaten": [
+   [
+    "5 cl",
+    "Havana-Rum"
+   ],
+   [
+    "3 cl",
+    "Limettensaft"
+   ],
+   [
+    "",
+    "Cola zum Auffüllen"
+   ]
+  ],
+  "schritte": [
+   "Long-Drink-Glas mit Eis auffüllen",
+   "Rum und Limettensaft dazugeben",
+   "Mit Cola auffüllen",
+   "Leicht durchheben",
+   "Garnieren, Strohhalm dazu"
+  ],
+  "karte": "Quelle: Rezeptkarten Bar, Stand 01.10.2026",
+  "hinweis": "Garnitur: Limettenspalte, Strohhalm"
+ }
+]);
+const GRUPPEN = [
+  ["Wochengerichte", ["Wochengerichte"]],
+  ["Herzhaft", ["Herzhaft", "Beilagen"]],
+  ["Salate", ["Salate"]],
+  ["Häppchen", ["Häppchen"]],
+  ["Dips, Butter, Pesto", ["Dips", "Butter", "Butterkerzen", "Toppings herzhaft"]],
+  ["Eingemachtes", ["Eingemachtes"]],
+  ["Frühstück und Brot", ["Frühstück", "Brot"]],
+  ["Süß und Kompott", ["Süß", "Kompott"]],
+  /* Ordner mit festen Unterordnern: erscheinen im täglichen Betrieb auch, wenn sie noch leer sind. */
+  ["Backen", ["Backen"], ["Kuchen", "Kekse"]],
+  ["Sirup und Getränke", ["Sirup", "Getränke"]],
+  ["Heiße Kaffeegetränke", ["Kaffee heiß"]], ["Kalte Kaffeegetränke", ["Kaffee kalt"]], ["Matcha und weitere Heißgetränke", ["Matcha"]],
+  ["Alkoholfreie Drinks", ["Alkoholfrei"]], ["Aperitifs", ["Aperitif"]], ["Cocktails", ["Cocktail"]], ["Longdrinks", ["Longdrink"]], ["Serviceregeln", ["Regel"]],
+];
+const gruppeVon = r => (GRUPPEN.find(g => g[1].includes(r.kat)) || ["Sonstiges"])[0];
+DATA.forEach(r => { r.gruppe = gruppeVon(r); });
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let aktiv = "Alle";
+let faktor = 1;
+const lies = (k, d) => { try { const v = localStorage.getItem(k); return v ?? d; } catch { return d; } };
+const schreib = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+aktiv = lies("hb-kat", "Alle");
+/* Täglicher Betrieb oder Veranstaltungen: Standard ist der tägliche Betrieb. */
+let bereich = new URLSearchParams(location.search).get("bereich") || lies("hb-bereich", "betrieb");
+const BEREICHE = [["betrieb", "Täglicher Betrieb"], ["va", "Veranstaltungen"], ["bar", "Bar"], ["alle", "Alle"]];
+const imBereich = r => bereich === "alle" || (bereich === "bar" ? !!r.bar : (!r.bar && (bereich === "va") === !!r.va));
+
+/* Mengen umrechnen: Zahlen in der Mengenangabe werden mit dem Faktor multipliziert. */
+const BRUCH = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 };
+function zahlLesen(t) {
+  t = t.trim();
+  let m = t.match(/^(\d+)?([½¼¾⅓⅔])$/);
+  if (m) return (m[1] ? +m[1] : 0) + BRUCH[m[2]];
+  if (/^\d{1,3}(\.\d{3})+$/.test(t)) return +t.replace(/\./g, "");
+  return +t.replace(",", ".");
+}
+function zahlSchreiben(n) {
+  if (n >= 100) { const r = n >= 1000 ? 50 : 5; n = Math.round(n / r) * r; return n >= 10000 ? n.toLocaleString("de-DE") : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  const ganz = Math.floor(n), rest = n - ganz;
+  if (n < 20) {
+    for (const [z, w] of [["½", .5], ["¼", .25], ["¾", .75]]) if (Math.abs(rest - w) < .04) return (ganz || "") + z;
+    if (rest < .04) return String(ganz);
+    if (rest > .96) return String(ganz + 1);
+  }
+  return (Math.round(n * 10) / 10).toString().replace(".", ",");
+}
+function umrechnen(s, f) {
+  if (f === 1 || !s || /:/.test(s)) return s;
+  return s.replace(/(\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?[½¼¾⅓⅔]?|[½¼¾⅓⅔])/g, t => zahlSchreiben(zahlLesen(t) * f));
+}
+const hatZahl = r => !r.bar && (r.zutaten || []).some(z => z[0] !== "#" && /\d|[½¼¾]/.test(z[0])) || !!r.tabelle;
+
+function suchtext(r) {
+  return [r.titel, r.untertitel, r.kat, r.unterkat, r.gruppe, ...(r.zutaten || []).map(z => z[1]), ...((r.tabelle || {}).zeilen || []).map(z => z[0])].join(" ").toLowerCase();
+}
+DATA.forEach(r => { r._s = suchtext(r); });
+
+function chips() {
+  const da = new Set(DATA.filter(imBereich).map(r => r.gruppe));
+  if (bereich !== "va" && bereich !== "bar") GRUPPEN.filter(g => g[2]).forEach(g => da.add(g[0]));
+  if (aktiv !== "Alle" && !da.has(aktiv)) aktiv = "Alle";
+  const namen = ["Alle", ...GRUPPEN.map(g => g[0]).filter(n => da.has(n))];
+  $("#bereiche").innerHTML = BEREICHE.map(([k, n]) => `<button class="seg" type="button" aria-pressed="${k === bereich}" data-b="${k}">${n} <small>${k === "alle" ? DATA.length : DATA.filter(r => k === "bar" ? !!r.bar : (!r.bar && (k === "va") === !!r.va)).length}</small></button>`).join("");
+  $("#chips").innerHTML = namen.map(n => `<button class="chip" type="button" aria-pressed="${n === aktiv}" data-k="${esc(n)}">${esc(n)}</button>`).join("");
+}
+$("#bereiche").addEventListener("click", e => {
+  const b = e.target.closest(".seg"); if (!b) return;
+  bereich = b.dataset.b; schreib("hb-bereich", bereich);
+  chips();
+  if (location.hash) location.hash = ""; else liste();
+});
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  aktiv = b.dataset.k; schreib("hb-kat", aktiv);
+  if (location.hash) location.hash = ""; else liste();
+  chips();
+});
+$("#q").addEventListener("input", () => { if (location.hash) location.hash = ""; else liste(); });
+
+function liste() {
+  const q = $("#q").value.trim().toLowerCase();
+  // Die Suche läuft über alle Rezepte, damit nichts verloren geht. Ohne Suche gelten Bereich und Kategorie.
+  const treffer = q
+    ? DATA.filter(r => q.split(/\s+/).every(w => r._s.includes(w)))
+    : DATA.filter(r => imBereich(r) && (aktiv === "Alle" || r.gruppe === aktiv));
+  $("#zahl").textContent = `${treffer.length} von ${DATA.length} Rezepten`;
+  zeigeBadge = !!q || bereich === "alle";
+  const html = GRUPPEN.map(([g, , unter]) => {
+    const rs = treffer.filter(r => r.gruppe === g);
+    if (unter && !q && bereich !== "va" && bereich !== "bar" && (aktiv === "Alle" || aktiv === g)) {
+      const teile = unter.map(u => {
+        const us = rs.filter(r => r.unterkat === u);
+        return `<h3 class="ugr">${esc(u)}</h3>${us.length ? `<div class="liste">${us.map(karte).join("")}</div>` : `<p class="uleer">Noch keine Rezepte.</p>`}`;
+      }).join("");
+      const rest = rs.filter(r => !unter.includes(r.unterkat));
+      return `<section class="gruppe"><h2>${esc(g)}</h2>${teile}${rest.length ? `<div class="liste">${rest.map(karte).join("")}</div>` : ""}</section>`;
+    }
+    if (!rs.length) return "";
+    return `<section class="gruppe"><h2>${esc(g)}</h2><div class="liste">${rs.map(karte).join("")}</div></section>`;
+  }).join("");
+  $("#main").innerHTML = html || `<p class="leer">Kein Rezept gefunden. Versuch es mit einem anderen Wort.</p>`;
+}
+let zeigeBadge = false;
+function karte(r) {
+  const meta = (r.meta || []).slice(0, 2).map(m => `<span>${esc(m)}</span>`).join("");
+  const offen = r.fehlt ? `<span class="offen">Zubereitung fehlt</span>` : "";
+  const badge = zeigeBadge ? (r.bar ? ` <span class="vab">Bar</span>` : r.va ? ` <span class="vab">Veranstaltung</span>` : ` <span class="vab tb">Täglich</span>`) : "";
+  return `<a class="karte${r.va ? " va" : ""}" href="#${r.id}"><span class="t">${esc(r.titel)}${badge}</span>${r.untertitel ? `<span class="u">${esc(r.untertitel)}</span>` : ""}${meta || offen ? `<span class="m">${meta}${offen}</span>` : ""}</a>`;
+}
+
+let wake = null;
+async function wachHalten(an) {
+  try {
+    if (an && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); }
+    if (!an && wake) { await wake.release(); wake = null; }
+  } catch { wake = null; }
+}
+
+function rezept(r) {
+  const f = faktor;
+  let zut = "";
+  if (r.tabelle) {
+    const t = r.tabelle;
+    zut = `<div class="tabwrap"><table class="tab"><tr>${t.kopf.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${t.zeilen.map(z => z.length === 1
+      ? `<tr class="dazu"><td colspan="${t.kopf.length}">${esc(z[0])}</td></tr>`
+      : `<tr>${z.map((c, i) => `<td>${esc(i ? umrechnen(c, f) : c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  } else if (r.zutaten) {
+    zut = `<ul class="zl">${r.zutaten.map((z, i) => z[0] === "#"
+      ? `<li class="gr">${esc(z[1])}</li>`
+      : `<li data-i="${i}"><span class="mg">${esc(umrechnen(z[0], f))}</span><span>${esc(z[1])}</span></li>`).join("")}</ul>`;
+  }
+  const fButtons = hatZahl(r) ? `<div class="faktor" role="group" aria-label="Menge umrechnen"><span>Menge</span>${[0.5, 1, 2, 3].map(x => `<button type="button" data-f="${x}" aria-pressed="${x === f}">${x === .5 ? "½" : x}×</button>`).join("")}</div>` : "";
+  const schritte = r.schritte && r.schritte.length
+    ? `<ol class="schritte">${r.schritte.map((s, i) => `<li data-i="${i}">${esc(s)}</li>`).join("")}</ol><p class="tipp">Tippe auf einen Schritt, um ihn abzuhaken.</p>`
+    : "";
+  $("#main").innerHTML = `
+    <button class="zurueck" type="button" id="zurueck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Alle Rezepte</button>
+    <div class="rkopf">
+      <span class="kat">${r.bar ? "Bar" : r.va ? "Veranstaltung" : "Täglicher Betrieb"} · ${esc(r.gruppe)}</span>
+      <h1>${esc(r.titel)}</h1>
+      ${r.untertitel ? `<span class="unter">${esc(r.untertitel)}</span>` : ""}
+      ${(r.meta || []).length || r.karte ? `<div class="metas">${(r.meta || []).map(m => `<span class="meta">${esc(m)}</span>`).join("")}${r.karte ? `<span class="quelle">${esc(r.karte)}</span>` : ""}</div>` : ""}
+    </div>
+    <div class="koerper">
+      ${zut ? `<section class="zutaten"><h3>Zutaten</h3>${fButtons}${zut}${f !== 1 ? `<p class="umgerechnet">Auf ${f === .5 ? "die halbe" : f + "-fache"} Menge umgerechnet. Zahlen in der Zubereitung gelten für die Grundmenge.</p>` : ""}</section>` : ""}
+      <section>
+        ${schritte || r.fehlt ? "<h3>Zubereitung</h3>" : ""}
+        ${schritte}
+        ${r.fehlt ? `<p class="fehlt">${esc(r.fehlt)}</p>` : ""}
+        ${r.hinweis ? `<div class="hinweis">${esc(r.hinweis)}</div>` : ""}
+      </section>
+    </div>`;
+  $("#zahl").textContent = "";
+  $("#zurueck").onclick = () => { location.hash = ""; };
+  $("#main").querySelectorAll(".zl li[data-i], .schritte li").forEach(li => li.addEventListener("click", () => li.classList.toggle("ok")));
+  $("#main").querySelectorAll(".faktor button").forEach(b => b.addEventListener("click", () => { faktor = +b.dataset.f; rezept(r); }));
+}
+
+function route() {
+  const id = location.hash.slice(1);
+  const r = DATA.find(x => x.id === id);
+  if (r) { faktor = 1; rezept(r); window.scrollTo(0, 0); wachHalten(true); }
+  else { liste(); wachHalten(false); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && location.hash) wachHalten(true); });
+window.addEventListener("hashchange", route);
+chips();
+route();
+</script>
+
+</body>
+</html>

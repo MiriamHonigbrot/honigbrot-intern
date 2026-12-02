@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einarbeitung &amp; Belehrungen · Honigbrot intern</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../eintrag.css">
+</head>
+<body>
+<div class="app">
+  <a class="zurueck" id="zurueck" href="../">‹ Honigbrot intern</a>
+  <header class="kopf"><h1 id="titel">Einarbeitung &amp; Belehrungen</h1><p id="untertitel">Was jede Person am Anfang und dann regelmäßig lernt</p></header>
+  <main class="innen">
+    <div class="probe" id="probe" hidden></div>
+    <div class="wer"><label for="wer">Wer trägt ein?</label><input id="wer" placeholder="Vorname" autocomplete="given-name"></div>
+    <div id="inhalt" aria-live="polite"></div>
+  </main>
+</div>
+<script src="../eintragungen-daten.js"></script>
+<script src="../eintrag.js"></script>
+<script>
+(function(){
+  var D=window.HB_DATEN,HB=window.HB,S=HB.store,esc=HB.esc;
+  var inhalt=document.getElementById("inhalt"),heute=HB.iso(),jahr=heute.slice(0,4);
+  HB.namensfeld("wer");
+  function meldung(t){alert(t);}
+  function slug(n){return n.toLowerCase().replace(/[^a-zäöüß0-9]+/g,"-").replace(/^-|-$/g,"");}
+  function setKopf(t,u,z){document.getElementById("titel").textContent=t;document.getElementById("untertitel").textContent=u;
+    var a=document.getElementById("zurueck");a.setAttribute("href",z);a.textContent=z==="../"?"‹ Honigbrot intern":"‹ Einarbeitung & Belehrungen";}
+  async function alle(){var von=HB.plus(heute,-400);try{return await S.list(von,heute,null);}catch(e){return [];}}
+
+  function start(){
+    setKopf("Einarbeitung & Belehrungen","Was jede Person am Anfang und dann regelmäßig lernt","../");
+    inhalt.innerHTML='<h2 class="abs">Einarbeitung</h2><div class="liste">'+
+      '<a class="zeile" href="#e"><span class="t">Einarbeitungscheckliste<small>Neue Person, Bereich für Bereich abhaken, mit Einarbeiter:in</small></span></a></div>'+
+      '<h2 class="abs">Pflichtbelehrungen</h2><div class="liste">'+
+      '<a class="zeile" href="#u"><span class="t">Brandschutz<small>Bei Arbeitsbeginn und jährlich lesen und bestätigen, dazu Räumungsübung</small></span></a>'+
+      '<div class="zeile"><span class="t">Infektionsschutz (§ 43 IfSG)<small>Folgebelehrung</small></span><span class="stand s-leise">kommt</span></div>'+
+      '<div class="zeile"><span class="t">Lebensmittelhygiene<small>Hygieneschulung, Allergene</small></span><span class="stand s-leise">kommt</span></div></div>'+
+      '<p class="hinweis">Jede Bestätigung bekommt Name, Datum und Uhrzeit vom Server und lässt sich nicht ändern. Bescheinigungen wie die Erstbelehrung bleiben in der Personalakte, nicht in der App.</p>';
+  }
+
+  /* ---------- Einarbeitungscheckliste ---------- */
+  var person=""; try{person=sessionStorage.getItem("hb-ein-person")||"";}catch(e){}
+  async function einarbeitung(){
+    setKopf("Einarbeitungscheckliste","Mit der neuen Person gemeinsam abhaken","#start");
+    inhalt.innerHTML='<p class="hinweis">Wird geladen …</p>';
+    var liste=await alle(),personen={};
+    liste.forEach(function(x){if(x.typ==="einarbeitung"&&x.daten&&x.daten.person)personen[x.daten.person]=1;});
+    if(!person){
+      var h='<h2 class="abs">Wer wird eingearbeitet?</h2>';
+      var namen=Object.keys(personen).sort();
+      if(namen.length)h+='<div class="liste">'+namen.map(function(n){return '<button type="button" class="zeile" data-p="'+esc(n)+'"><span class="t">'+esc(n)+'</span></button>';}).join("")+'</div>';
+      h+='<h2 class="abs">Neue Person</h2><div class="eingabe"><input class="feld" id="neu" placeholder="Vorname (und Initiale)" style="font-size:1rem"><button class="knopf" id="neuok" type="button">Starten</button></div>';
+      inhalt.innerHTML=h;
+      inhalt.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){person=b.getAttribute("data-p");try{sessionStorage.setItem("hb-ein-person",person);}catch(e){}einarbeitung();};});
+      document.getElementById("neuok").onclick=function(){var n=document.getElementById("neu").value.trim();if(n.length<2)return;person=n;try{sessionStorage.setItem("hb-ein-person",person);}catch(e){}einarbeitung();};
+      return;
+    }
+    var erledigt={};
+    liste.forEach(function(x){if(x.typ==="einarbeitung"&&x.daten&&x.daten.person===person)erledigt[x.ref]=x;});
+    var ps=slug(person),gesamt=0,fertig=0;
+    D.einarbeitung.forEach(function(b,bi){gesamt+=b.punkte.length;b.punkte.forEach(function(p,i){if(erledigt[ps+"|"+bi+"|"+i])fertig++;});});
+    var h='<div class="karte"><div class="gespeichert"><span>'+esc(person)+'</span><small><a href="#e" id="wechsel" style="color:inherit">andere Person</a></small></div><div class="fortschritt"><i style="width:'+Math.round(fertig/gesamt*100)+'%"></i></div><div class="soll">'+fertig+" von "+gesamt+' Punkten eingearbeitet</div></div>';
+    D.einarbeitung.forEach(function(b,bi){
+      var n=b.punkte.filter(function(p,i){return erledigt[ps+"|"+bi+"|"+i];}).length;
+      h+='<h2 class="abs">'+esc(b.titel)+" · "+n+"/"+b.punkte.length+'</h2><div class="liste">'+b.punkte.map(function(p,i){
+        var e=erledigt[ps+"|"+bi+"|"+i];
+        return '<button type="button" class="punkt'+(e?" fertig":"")+'" data-b="'+bi+'" data-i="'+i+'" '+(e?"disabled":"")+'><span class="kaestchen">✓</span><span class="txt">'+esc(p)+(e?'<small>'+esc(e.daten.einarbeiter||e.wer)+" · "+HB.datum(e.tag)+'</small>':"")+'</span></button>';}).join("")+'</div>';
+    });
+    inhalt.innerHTML=h;
+    document.getElementById("wechsel").onclick=function(ev){ev.preventDefault();person="";try{sessionStorage.removeItem("hb-ein-person");}catch(e){}einarbeitung();};
+    inhalt.querySelectorAll(".punkt:not(.fertig)").forEach(function(bt){bt.onclick=async function(){
+      var bi=+bt.getAttribute("data-b"),i=+bt.getAttribute("data-i");bt.disabled=true;
+      try{await S.add("einarbeitung",ps+"|"+bi+"|"+i,{person:person,block:D.einarbeitung[bi].titel,punkt:D.einarbeitung[bi].punkte[i],einarbeiter:HB.wer()});einarbeitung();}
+      catch(err){meldung(err.message);bt.disabled=false;}
+    };});
+  }
+
+  /* ---------- Unterweisung Brandschutz ---------- */
+  var BRAND=[
+    ["Drei Ausgänge immer frei und offen","Haupteingang (Tür geht nach innen auf: ganz öffnen), Spielbereich zur Terrasse, Diele"],
+    ["Brände verhindern","Herd, Kombidämpfer, heißes Fett und Kerzen nie unbeaufsichtigt"],
+    ["Feuerwehr-Zugang frei","Fenster zum Innenhof und Zugang über den Innenhof nicht zustellen"],
+    ["Im Brandfall","112 · Gäste raus · Türen schließen · Löschversuch nur ohne Gefahr · Sammelstelle (wird festgelegt)"],
+    ["Feuerlöscher","4 Stück: Flur bei der Küche, Treppe am Spielbereich, linke Seite am Terrassenfenster, Küche neben der Geschirrrückgabe. Schaum/Wasser, bei Elektro CO₂. Fett nie mit Wasser."],
+    ["Defekt melden","Notleuchte aus oder Löscher fehlt: sofort Philipp sagen"]
+  ];
+  async function unterweisung(){
+    setKopf("Unterweisung Brandschutz","Bei Arbeitsbeginn und einmal im Jahr","#start");
+    inhalt.innerHTML='<p class="hinweis">Wird geladen …</p>';
+    var liste=await alle();
+    var ref="brandschutz-"+jahr,bestaetigt=liste.filter(function(x){return x.typ==="unterweisung"&&x.ref===ref;});
+    var uebung=liste.filter(function(x){return x.typ==="unterweisung"&&x.ref.indexOf("raeumungsuebung-")===0;});
+    var ich=HB.wer().toLowerCase(),schon=bestaetigt.some(function(x){return x.wer.toLowerCase()===ich;});
+    var h='<div class="liste">'+BRAND.map(function(b){return '<div class="zeile"><span class="t"><b>'+esc(b[0])+'</b><small>'+esc(b[1])+'</small></span></div>';}).join("")+'</div>'+
+      '<p class="hinweis">Ausführlich steht alles in der Brandschutzordnung Teil B (Entwurf, wartet auf Freigabe durch Miriam und Philipp). Fragen an Philipp.</p>'+
+      '<h2 class="abs">Bestätigen</h2>'+
+      (schon?'<div class="karte fertig"><div class="gespeichert"><span>✓ Du hast '+jahr+' bestätigt</span></div></div>':
+        '<div class="karte"><div>Ich habe die Unterweisung gelesen und verstanden.</div><div class="eingabe"><button class="knopf" type="button" id="bestaetigen">Gelesen und verstanden</button></div><div class="soll">Es wird dein Name oben gespeichert.</div></div>')+
+      '<h2 class="abs">Bestätigt '+jahr+' ('+bestaetigt.length+')</h2>'+(bestaetigt.length?'<div class="liste">'+bestaetigt.map(function(x){return '<div class="zeile"><span class="t">'+esc(x.wer)+'<small>'+HB.datum(x.tag)+' '+HB.uhr(x.zeit)+'</small></span><span class="stand s-ok">✓</span></div>';}).join("")+'</div>':'<p class="soll">Noch niemand.</p>')+
+      '<h2 class="abs">Räumungsübung</h2>'+(uebung.length?'<div class="liste">'+uebung.slice(-5).reverse().map(function(x){return '<div class="zeile"><span class="t">'+HB.datum(x.tag)+'<small>'+esc((x.daten&&x.daten.teilnehmer)||"")+' · eingetragen von '+esc(x.wer)+'</small></span></div>';}).join("")+'</div>':'<p class="soll">Noch keine Übung eingetragen.</p>')+
+      '<div class="abweichung"><textarea id="teiln" placeholder="Wer hat teilgenommen? Was ist aufgefallen?"></textarea><button class="knopf leise" type="button" id="uebung">Räumungsübung eintragen</button></div>'+
+      '<p class="soll">Die Ausnahme für die nach innen aufgehende Eingangstür verlangt regelmäßige Unterweisung und Räumungsübungen.</p>';
+    inhalt.innerHTML=h;
+    var b=document.getElementById("bestaetigen");if(b)b.onclick=async function(){b.disabled=true;try{await S.add("unterweisung",ref,{thema:"Brandschutz",jahr:jahr});unterweisung();}catch(err){meldung(err.message);b.disabled=false;}};
+    document.getElementById("uebung").onclick=async function(){var t=document.getElementById("teiln").value.trim();if(t.length<3){meldung("Bitte die Teilnehmenden eintragen.");return;}
+      try{await S.add("unterweisung","raeumungsuebung-"+heute,{thema:"Räumungsübung",teilnehmer:t});unterweisung();}catch(err){meldung(err.message);}};
+  }
+
+  function route(){
+    var h=(location.hash||"#start").slice(1);window.scrollTo(0,0);
+    if(h==="e")einarbeitung();else if(h==="u")unterweisung();else start();
+  }
+  window.addEventListener("hashchange",route);
+  S.init().then(function(){
+    var p=document.getElementById("probe");
+    if(S.modus!=="live"){p.hidden=false;p.innerHTML="<b>Probebetrieb.</b> "+esc(S.grund||"")+" Eintragungen bleiben nur auf diesem Gerät und zählen nicht.";}
+    route();
+  });
+})();
+</script>
+</body>
+</html>

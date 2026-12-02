@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hygiene &amp; Temperaturen · Honigbrot intern</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../eintrag.css">
+</head>
+<body>
+<div class="app">
+  <a class="zurueck" id="zurueck" href="../">‹ Honigbrot intern</a>
+  <header class="kopf"><h1 id="titel">Hygiene &amp; Temperaturen</h1><p id="untertitel">Verantwortlich: Fiona Eitner, Geschäftsleitung</p></header>
+  <main class="innen">
+    <div class="probe" id="probe" hidden></div>
+    <div class="wer"><label for="wer">Wer trägt ein?</label><input id="wer" placeholder="Vorname" autocomplete="given-name"></div>
+    <div id="inhalt" aria-live="polite"></div>
+  </main>
+</div>
+<script src="../eintragungen-daten.js"></script>
+<script src="../eintrag.js"></script>
+<script>
+(function(){
+  var D=window.HB_DATEN,HB=window.HB,S=HB.store,esc=HB.esc;
+  var NAMEN={kueche:"Küche",bar:"Bar",gastraum:"Gastraum"};
+  var RHYTHMEN=[["taeglich","Täglich"],["woechentlich","Wöchentlich"],["monatlich","Monatlich"]];
+  var heute=HB.iso(),tag=heute,rhythmus="taeglich";
+  var inhalt=document.getElementById("inhalt");
+  HB.namensfeld("wer");
+
+  function zahl(s){s=String(s).trim().replace(",",".");return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;}
+  function f1(x){return String(x).replace(".",",");}
+  function kontaktLink(k,text){var n="";try{n=(JSON.parse(localStorage.getItem("hb-kontakte")||"{}"))[k]||"";}catch(e){}
+    return n?'<a href="tel:'+esc(String(n).replace(/[^+\d]/g,""))+'" style="color:inherit;font-weight:700">'+esc(text)+'</a>':esc(text);}
+  function meldung(t){alert(t);}
+
+  /* ---------- Startliste ---------- */
+  function start(){
+    setKopf("Hygiene & Temperaturen","Verantwortlich: Fiona Eitner, Geschäftsleitung","../");
+    inhalt.innerHTML=
+      '<h2 class="abs">Temperaturen, einmal täglich vor Öffnung</h2><div class="liste">'+
+      '<a class="zeile" href="#t/kueche"><span class="t">Küche<small>'+D.temperatur.kueche.length+' Geräte</small></span></a>'+
+      '<a class="zeile" href="#t/bar"><span class="t">Bar<small>'+D.temperatur.bar.length+' Geräte</small></span></a></div>'+
+      '<h2 class="abs">Reinigung</h2><div class="liste">'+
+      ["kueche","bar","gastraum"].map(function(b){return '<a class="zeile" href="#r/'+b+'"><span class="t">'+NAMEN[b]+'<small>täglich, wöchentlich, monatlich</small></span></a>';}).join("")+'</div>'+
+      '<h2 class="abs">Kontrolle</h2><div class="liste">'+
+      '<a class="zeile" href="#woche"><span class="t">Übersicht und Gegenzeichnung<small>Lücken der letzten 14 Tage, Fiona zeichnet wöchentlich gegen</small></span></a></div>'+
+      '<p class="hinweis"><b>So funktioniert es:</b> Jeder Eintrag bekommt Name, Datum und Uhrzeit vom Server. Er lässt sich später nicht ändern oder löschen, nur ergänzen. Vertippt? Schreib eine Bemerkung dazu. Bis alles läuft, bleibt die Papierliste gültig.</p>';
+  }
+  function setKopf(t,u,zurueck){document.getElementById("titel").textContent=t;document.getElementById("untertitel").textContent=u;
+    var z=document.getElementById("zurueck");z.setAttribute("href",zurueck);z.textContent=zurueck==="../"?"‹ Honigbrot intern":"‹ Hygiene & Temperaturen";}
+
+  /* ---------- Temperaturen ---------- */
+  function bewerte(g,w){
+    var zuWarm=g.max!=null&&w>g.max,zuKalt=g.min!=null&&w<g.min;
+    return {ok:!(zuWarm||zuKalt),ab:w>g.ab};  // "Maßnahme ab": über bzw. wärmer als die Grenze aus Fionas Liste
+  }
+  async function temperatur(b){
+    setKopf("Temperaturen "+NAMEN[b],"Einmal täglich morgens vor Öffnung","#start");
+    var geraete=D.temperatur[b];
+    inhalt.innerHTML='<p class="hinweis">Wird geladen …</p>';
+    var von=HB.plus(heute,-3);
+    var liste=[];try{liste=await S.list(von,heute,null);}catch(e){}
+    function mess(e){return (e.daten&&e.daten.messtag)||e.tag;}
+    function kopf(){
+      var istH=tag===heute;
+      return '<div class="blaettern"><button type="button" id="vor" aria-label="Früherer Tag" '+(tag<=von?"disabled":"")+'>‹</button><div class="mitte">'+esc(HB.datum(tag))+(istH?" · heute":"")+
+        '<small>'+(istH?"Messung vor Öffnung":"Nachtrag: wird als Nachtrag gespeichert")+'</small></div><button type="button" id="nach" aria-label="Nächster Tag" '+(tag>=heute?"disabled":"")+'>›</button></div>';
+    }
+    function karten(){
+      var h=kopf();
+      geraete.forEach(function(g){
+        var ref=b+"-"+g.id;
+        var e=liste.filter(function(x){return x.typ==="temperatur"&&x.ref===ref&&mess(x)===tag;}).pop();
+        var abw=liste.filter(function(x){return x.typ==="abweichung"&&x.ref===ref&&mess(x)===tag;});
+        var nach=abw.filter(function(x){return x.daten&&x.daten.nachkontrolle!=null;}).pop();
+        h+='<div class="karte'+(e?(e.daten.ok?" fertig":" warn"):"")+'" data-id="'+esc(g.id)+'"><h3>'+esc(g.id)+" · "+esc(g.name)+'</h3><div class="ware">'+esc(g.ware)+'</div>'+
+          '<div class="soll">Soll '+esc(g.text)+' · Maßnahme ab '+esc(g.abtext)+'</div>';
+        if(e){
+          h+='<div class="gespeichert" style="margin-top:8px"><span>'+(e.daten.ok?"✓ ":"⚠ ")+f1(e.daten.wert)+' °C</span><small>'+esc(e.wer)+" · "+HB.uhr(e.zeit)+(e.daten.nachtrag?" · Nachtrag":"")+'</small></div>';
+          if(!e.daten.ok){
+            var t=abw.filter(function(x){return x.daten&&x.daten.text;}).pop();
+            h+='<div class="bad">Außerhalb Soll'+(e.daten.ab?": Maßnahme-Grenze erreicht, Geschäftsleitung sofort informieren ("+kontaktLink("fiona","Fiona anrufen")+")":"")+'</div>'+
+               (t?'<div class="soll">Ursache/Maßnahme: '+esc(t.daten.text)+' · '+esc(t.wer)+'</div>':"");
+            if(nach)h+='<div class="gespeichert" style="margin-top:6px"><span>Nachkontrolle '+f1(nach.daten.nachkontrolle)+' °C</span><small>'+esc(nach.wer)+" · "+HB.uhr(nach.zeit)+'</small></div>';
+            else h+='<div class="eingabe"><input type="text" inputmode="decimal" placeholder="Nachkontrolle °C" data-nach="'+esc(g.id)+'"><button class="knopf leise" type="button" data-nachsave="'+esc(g.id)+'">Eintragen</button></div>';
+          }
+        }else{
+          h+='<div class="eingabe"><input type="text" inputmode="decimal" placeholder="°C" aria-label="Temperatur '+esc(g.id)+'" data-wert="'+esc(g.id)+'"><button class="knopf" type="button" data-save="'+esc(g.id)+'">Speichern</button></div>'+
+             '<div class="abweichung" data-abw="'+esc(g.id)+'" hidden><div class="bad" data-abwtext></div><textarea placeholder="Ursache und Maßnahme (Pflicht), z. B. Tür war offen, Ware umgelagert" data-ursache="'+esc(g.id)+'"></textarea></div>';
+        }
+        h+='</div>';
+      });
+      var bem=liste.filter(function(x){return x.typ==="bemerkung"&&x.ref===b&&mess(x)===tag;});
+      h+='<h2 class="abs">Bemerkungen</h2>'+bem.map(function(x){return '<div class="karte"><div>'+esc(x.daten.text)+'</div><div class="soll">'+esc(x.wer)+" · "+HB.uhr(x.zeit)+'</div></div>';}).join("")+
+         '<div class="abweichung"><textarea id="bemtext" placeholder="Bemerkung, Mangel oder Korrektur zu einem Eintrag"></textarea><button class="knopf leise" type="button" id="bemsave">Bemerkung eintragen</button></div>';
+      inhalt.innerHTML=h;
+      var n=document.getElementById("vor");if(n)n.onclick=function(){tag=HB.plus(tag,-1);karten();};
+      n=document.getElementById("nach");if(n)n.onclick=function(){tag=HB.plus(tag,1);karten();};
+      inhalt.querySelectorAll("[data-wert]").forEach(function(inp){
+        inp.addEventListener("input",function(){
+          var g=geraete.filter(function(x){return x.id===inp.getAttribute("data-wert");})[0],w=zahl(inp.value),box=inhalt.querySelector('[data-abw="'+g.id+'"]');
+          if(isNaN(w)){box.hidden=true;return;}
+          var r=bewerte(g,w);box.hidden=r.ok;
+          box.querySelector("[data-abwtext]").innerHTML=r.ok?"":("Außerhalb Soll ("+esc(g.text)+")"+(r.ab?". Maßnahme-Grenze erreicht: Geschäftsleitung sofort informieren.":"."));
+        });
+      });
+      inhalt.querySelectorAll("[data-save]").forEach(function(bt){bt.onclick=async function(){
+        var id=bt.getAttribute("data-save"),g=geraete.filter(function(x){return x.id===id;})[0];
+        var inp=inhalt.querySelector('[data-wert="'+id+'"]'),w=zahl(inp.value);
+        if(isNaN(w)||w<-40||w>40){meldung("Bitte eine Temperatur in °C eintragen, z. B. 5,2");return;}
+        var r=bewerte(g,w),text=(inhalt.querySelector('[data-ursache="'+id+'"]')||{}).value||"";
+        if(!r.ok&&text.trim().length<5){meldung("Der Wert liegt außerhalb Soll. Bitte Ursache und Maßnahme eintragen.");return;}
+        bt.disabled=true;
+        try{
+          var d={wert:w,ok:r.ok,ab:r.ab,messtag:tag,nachtrag:tag!==heute};
+          var e1=await S.add("temperatur",b+"-"+id,d);liste.push(e1);
+          if(!r.ok){var e2=await S.add("abweichung",b+"-"+id,{messtag:tag,text:text.trim(),wert:w});liste.push(e2);}
+          karten();
+        }catch(err){meldung(err.message);bt.disabled=false;}
+      };});
+      inhalt.querySelectorAll("[data-nachsave]").forEach(function(bt){bt.onclick=async function(){
+        var id=bt.getAttribute("data-nachsave"),w=zahl(inhalt.querySelector('[data-nach="'+id+'"]').value);
+        if(isNaN(w)){meldung("Bitte die Nachkontrolle in °C eintragen.");return;}
+        bt.disabled=true;
+        try{liste.push(await S.add("abweichung",b+"-"+id,{messtag:tag,nachkontrolle:w}));karten();}catch(err){meldung(err.message);bt.disabled=false;}
+      };});
+      document.getElementById("bemsave").onclick=async function(){
+        var t=document.getElementById("bemtext").value.trim();if(t.length<3)return;
+        try{liste.push(await S.add("bemerkung",b,{text:t,messtag:tag}));karten();}catch(err){meldung(err.message);}
+      };
+    }
+    karten();
+  }
+
+  /* ---------- Reinigung ---------- */
+  async function reinigung(b){
+    setKopf("Reinigung "+NAMEN[b],"Haken setzen ist endgültig","#start");
+    var P=HB.periode(rhythmus,heute),aufgaben=D.reinigung[b][rhythmus];
+    var von=rhythmus==="taeglich"?heute:rhythmus==="woechentlich"?HB.plus(heute,-6):heute.slice(0,8)+"01";
+    var liste=[];inhalt.innerHTML='<p class="hinweis">Wird geladen …</p>';
+    try{liste=await S.list(von,heute,null);}catch(e){}
+    function malen(){
+      var erledigt={};
+      liste.forEach(function(x){if(x.typ==="reinigung"&&x.ref.indexOf(b+"-"+rhythmus+"-")===0&&x.daten&&x.daten.periode===P)erledigt[x.ref]=x;});
+      var n=Object.keys(erledigt).length;
+      var h='<div class="reiter">'+RHYTHMEN.map(function(r){return '<button type="button" data-r="'+r[0]+'" aria-pressed="'+(r[0]===rhythmus)+'">'+r[1]+'</button>';}).join("")+'</div>'+
+        '<div class="karte"><b>'+(rhythmus==="taeglich"?HB.datum(heute):rhythmus==="woechentlich"?"Kalenderwoche "+P.slice(-2):"Monat "+P)+'</b><div class="fortschritt"><i style="width:'+Math.round(n/aufgaben.length*100)+'%"></i></div><div class="soll">'+n+" von "+aufgaben.length+' erledigt</div></div><div class="liste">';
+      aufgaben.forEach(function(a,i){
+        var ref=b+"-"+rhythmus+"-"+i,e=erledigt[ref];
+        h+='<button type="button" class="punkt'+(e?" fertig":"")+'" data-i="'+i+'" '+(e?"disabled":"")+'><span class="kaestchen">✓</span><span class="txt">'+esc(a)+(e?'<small>'+esc(e.wer)+" · "+HB.uhr(e.zeit)+(rhythmus!=="taeglich"?" · "+HB.datum(e.tag):"")+'</small>':"")+'</span></button>';
+      });
+      h+='</div>';
+      var bem=liste.filter(function(x){return x.typ==="bemerkung"&&x.ref===b+"-reinigung"&&x.tag===heute;});
+      h+='<h2 class="abs">Bemerkungen und Mängel heute</h2>'+bem.map(function(x){return '<div class="karte"><div>'+esc(x.daten.text)+'</div><div class="soll">'+esc(x.wer)+" · "+HB.uhr(x.zeit)+'</div></div>';}).join("")+
+        '<div class="abweichung"><textarea id="bemtext" placeholder="Bemerkung, Mangel oder Korrektur"></textarea><button class="knopf leise" type="button" id="bemsave">Bemerkung eintragen</button></div>';
+      inhalt.innerHTML=h;
+      inhalt.querySelectorAll("[data-r]").forEach(function(bt){bt.onclick=function(){rhythmus=bt.getAttribute("data-r");reinigung(b);};});
+      inhalt.querySelectorAll(".punkt:not(.fertig)").forEach(function(bt){bt.onclick=async function(){
+        var i=+bt.getAttribute("data-i");bt.disabled=true;
+        try{liste.push(await S.add("reinigung",b+"-"+rhythmus+"-"+i,{periode:P,aufgabe:aufgaben[i],rhythmus:rhythmus}));malen();}catch(err){meldung(err.message);bt.disabled=false;}
+      };});
+      document.getElementById("bemsave").onclick=async function(){
+        var t=document.getElementById("bemtext").value.trim();if(t.length<3)return;
+        try{liste.push(await S.add("bemerkung",b+"-reinigung",{text:t}));malen();}catch(err){meldung(err.message);}
+      };
+    }
+    malen();
+  }
+
+  /* ---------- Übersicht und Gegenzeichnung ---------- */
+  async function woche(){
+    setKopf("Übersicht und Gegenzeichnung","Lücken der letzten 14 Tage","#start");
+    inhalt.innerHTML='<p class="hinweis">Wird geladen …</p>';
+    var von=HB.plus(heute,-13),liste=[];
+    try{liste=await S.list(von,heute,null);}catch(e){}
+    var tage=[];for(var i=13;i>=0;i--)tage.push(HB.plus(heute,-i));
+    function mess(e){return (e.daten&&e.daten.messtag)||e.tag;}
+    var ruhe={};liste.forEach(function(x){if(x.typ==="ruhetag")ruhe[x.ref.replace("tag-","")]=x;});
+    function zelle(tg,soll,ist){
+      if(ruhe[tg])return '<td title="kein Betrieb">zu</td>';
+      if(ist>=soll)return '<td class="haken">✓</td>';
+      if(tg===heute&&ist===0)return '<td>–</td>';
+      return '<td class="luecke">'+(ist?ist+"/"+soll:"fehlt")+'</td>';
+    }
+    var zeilen=[];
+    ["kueche","bar"].forEach(function(b){zeilen.push(["Temp. "+NAMEN[b],function(tg){
+      var ids={};liste.forEach(function(x){if(x.typ==="temperatur"&&x.ref.indexOf(b+"-")===0&&mess(x)===tg)ids[x.ref]=1;});return zelle(tg,D.temperatur[b].length,Object.keys(ids).length);}]);});
+    ["kueche","bar","gastraum"].forEach(function(b){zeilen.push(["Reinig. "+NAMEN[b],function(tg){
+      var ids={};liste.forEach(function(x){if(x.typ==="reinigung"&&x.ref.indexOf(b+"-taeglich-")===0&&x.daten&&x.daten.periode===tg)ids[x.ref]=1;});return zelle(tg,D.reinigung[b].taeglich.length,Object.keys(ids).length);}]);});
+    var h='<div style="overflow-x:auto"><table class="uebersicht"><tr><th></th>'+tage.map(function(t){return '<th>'+t.slice(8)+'.'+t.slice(5,7)+'</th>';}).join("")+'</tr>'+
+      zeilen.map(function(z){return '<tr><td>'+esc(z[0])+'</td>'+tage.map(z[1]).join("")+'</tr>';}).join("")+'</table></div>';
+    h+='<p class="soll" style="margin:8px 0">zu = kein Betrieb eingetragen, – = heute noch offen, fehlt = Lücke.</p>';
+    if(!ruhe[heute])h+='<button class="knopf leise" type="button" id="ruhe">Heute war kein Betrieb</button>';
+    var KW=HB.kw(heute),gz=liste.filter(function(x){return x.typ==="gegenzeichnung";});
+    h+='<h2 class="abs">Gegenzeichnung der Geschäftsleitung</h2>'+gz.map(function(x){return '<div class="karte fertig"><b>'+esc(x.ref)+'</b><div class="soll">'+esc(x.wer)+" · "+HB.datum(x.tag)+" "+HB.uhr(x.zeit)+'</div></div>';}).join("");
+    var darf=/^(fiona|miriam)/i.test(HB.wer());
+    var schon=gz.some(function(x){return x.ref===KW;});
+    h+=schon?'<p class="soll">Diese Woche ('+KW+') ist gegengezeichnet.</p>':
+      '<div class="abweichung"><button class="knopf" type="button" id="gegen" '+(darf?"":"disabled")+'>Woche '+KW+' gegenzeichnen</button>'+(darf?"":'<div class="soll">Nur Fiona oder Miriam (Name oben eintragen).</div>')+'</div>';
+    inhalt.innerHTML=h;
+    var r=document.getElementById("ruhe");if(r)r.onclick=async function(){try{await S.add("ruhetag","tag-"+heute,{});woche();}catch(e){meldung(e.message);}};
+    var g=document.getElementById("gegen");if(g&&darf)g.onclick=async function(){try{await S.add("gegenzeichnung",KW,{kontrolliert:true});woche();}catch(e){meldung(e.message);}};
+  }
+
+  function route(){
+    var h=(location.hash||"#start").slice(1),t=h.split("/");
+    window.scrollTo(0,0);tag=heute;
+    if(t[0]==="t"&&D.temperatur[t[1]])temperatur(t[1]);
+    else if(t[0]==="r"&&D.reinigung[t[1]])reinigung(t[1]);
+    else if(t[0]==="woche")woche();
+    else start();
+  }
+  window.addEventListener("hashchange",route);
+  S.init().then(function(){
+    var p=document.getElementById("probe");
+    if(S.modus!=="live"){p.hidden=false;p.innerHTML="<b>Probebetrieb.</b> "+esc(S.grund||"")+" Eintragungen bleiben nur auf diesem Gerät und zählen nicht. Die Papierliste bleibt gültig.";}
+    route();
+  });
+})();
+</script>
+</body>
+</html>

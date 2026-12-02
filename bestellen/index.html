@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bestellen · Honigbrot intern</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap">
+<style>
+/* Layout: eine schmale Arbeitsspalte fürs Tablet in der Küche. Pro Artikel eine Zeile mit drei großen Tasten
+   (Genug / Knapp / Leer), darüber Tabs. Farben aus dem Honigbrot-Auftritt: Brandgrün, Honig, Rost. */
+:root{
+  --bg:#eef1ec; --surface:#ffffff; --surface2:#f3f6f1; --ink:#1b2917; --muted:#586852; --line:#d2dacd;
+  --brand:#2e4c25; --brand-ink:#ffffff; --honey:#b98443; --honeybg:#f6ead2;
+  --warn:#a63d09; --warnbg:#fbe6da; --ok:#2d7a37; --okbg:#e0f1e1;
+  --ok-solid:#2d7a37; --ok-ink:#ffffff; --knapp-solid:#c58a2a; --knapp-ink:#1b1300; --leer-solid:#a63d09; --leer-ink:#ffffff;
+  --font:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif; --display:'Quicksand','Figtree',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11170e; --surface:#1a2317; --surface2:#222d1e; --ink:#e7eee3; --muted:#9bad95; --line:#2f3c2a;
+    --brand:#a9d39a; --brand-ink:#0f1a0c; --honey:#e2bb7e; --honeybg:#3a301d;
+    --warn:#ff9d6e; --warnbg:#3d2316; --ok:#86d490; --okbg:#1c3320;
+    --ok-solid:#86d490; --ok-ink:#0f1a0c; --knapp-solid:#e2bb7e; --knapp-ink:#1b1300; --leer-solid:#ff9d6e; --leer-ink:#2a0f03; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11170e; --surface:#1a2317; --surface2:#222d1e; --ink:#e7eee3; --muted:#9bad95; --line:#2f3c2a;
+  --brand:#a9d39a; --brand-ink:#0f1a0c; --honey:#e2bb7e; --honeybg:#3a301d;
+  --warn:#ff9d6e; --warnbg:#3d2316; --ok:#86d490; --okbg:#1c3320;
+  --ok-solid:#86d490; --ok-ink:#0f1a0c; --knapp-solid:#e2bb7e; --knapp-ink:#1b1300; --leer-solid:#ff9d6e; --leer-ink:#2a0f03; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:960px;margin:0 auto}
+header.top{padding-block:18px 8px;display:grid;gap:12px}
+.brand{font-family:var(--display);font-weight:700;letter-spacing:.18em;font-size:12px;text-transform:uppercase;color:var(--honey)}
+h1{font-family:var(--display);font-size:28px;line-height:1.1;margin:2px 0 0;text-wrap:balance}
+.topgrid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+@media (max-width:620px){.topgrid{grid-template-columns:1fr}}
+.deadline{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.deadline b{font-family:var(--display)}
+.deadline.urgent{border-color:var(--warn);background:var(--warnbg)}
+.who{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;min-width:0}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--honey);outline-offset:1px}
+.tabs{display:flex;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;overflow-x:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tab{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:10px;padding:12px 16px;min-height:48px;cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.badge{background:var(--warn);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-family:var(--font)}
+.tab[aria-selected="true"] .badge{background:var(--honey);color:#1b2917}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font:inherit;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--honeybg);border-color:var(--honey);font-weight:600}
+.chip small{color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar input[type=search]{flex:1 1 200px}
+h2{font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.stale .age{color:var(--warn);font-weight:600}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.kn{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:4px}
+.tri{display:grid;grid-template-columns:repeat(3,92px);gap:6px}
+@media (max-width:620px){.row{grid-template-columns:1fr}.tri{grid-template-columns:repeat(3,1fr)}}
+.tb{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--surface2);font-family:var(--display);font-weight:700;font-size:15px;color:var(--ink);cursor:pointer}
+.tb.ok.on{background:var(--ok-solid);border-color:var(--ok-solid);color:var(--ok-ink)}
+.tb.knapp.on{background:var(--knapp-solid);border-color:var(--knapp-solid);color:var(--knapp-ink)}
+.tb.leer.on{background:var(--leer-solid);border-color:var(--leer-solid);color:var(--leer-ink)}
+.tb.prev{border-style:dashed;color:var(--muted)}
+.tb:disabled{opacity:.5;cursor:not-allowed}
+.btn{font-family:var(--display);font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 18px;min-height:48px;cursor:pointer;font-size:15px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:40px;padding:8px 12px;font-size:14px}
+.note{background:var(--honeybg);border:1px solid var(--honey);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.note.warn{background:var(--warnbg);border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.ovr{width:84px;text-align:center;font-weight:600}
+.tot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.tot b{font-family:var(--display);font-size:20px}
+.order{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.order:first-child{border-top:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.gh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin:28px 0 0;padding:12px 16px;background:var(--brand);color:var(--brand-ink);border-radius:10px;font-family:var(--display);font-size:17px}
+.gh span{font-size:13px;opacity:.9;font-family:var(--font)}
+.gh.sm{background:var(--knapp-solid);color:var(--knapp-ink)}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0 4px}
+.gtile{display:grid;gap:3px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:14px 16px;min-height:96px;cursor:pointer;font:inherit}
+.gtile .gt{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.15}
+.gtile .gs{font-size:13px;color:var(--muted)}
+.gtile .gn{font-size:13px;font-weight:700;margin-top:4px}
+.gtile.cc[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.gtile.sm[aria-pressed="true"]{background:var(--knapp-solid);border-color:var(--knapp-solid);color:var(--knapp-ink)}
+.gtile.gk[aria-pressed="true"]{background:var(--gk-solid);border-color:var(--gk-solid);color:var(--gk-ink)}
+.gh.gk{background:var(--gk-solid);color:var(--gk-ink)}
+.anm{color:var(--honey)}
+.gtile[aria-pressed="true"] .gs{color:inherit;opacity:.85}
+.gtile:not([aria-pressed="true"]):hover{border-color:var(--honey)}
+.fl{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.chips.sub{margin-top:6px}
+.chips.sub .chip{min-height:36px;padding:5px 12px;font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px}
+.pill.leer{background:var(--leer-solid);color:var(--leer-ink)} .pill.knapp{background:var(--knapp-solid);color:var(--knapp-ink)}
+.pill.sonder{background:var(--honeybg);color:var(--honey);border:1px solid var(--honey)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:40;max-width:90vw}
+#modal{position:fixed;inset:0;background:rgba(10,16,8,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.sheet{background:var(--surface);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:18px;display:grid;gap:12px;margin-block:auto}
+.sheet h3{font-family:var(--display);margin:0;font-size:20px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.fg{grid-template-columns:1fr}}
+.fg label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.fg .full{grid-column:1 / -1}
+textarea.txt{width:100%;min-height:260px;font-family:var(--font);font-size:15px;line-height:1.55}
+.flag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--honeybg);color:var(--honey);border:1px solid var(--honey);margin-left:4px}
+.flag.off{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+:root{--gk-solid:#2b5d7a;--gk-ink:#ffffff;--bk-solid:#8a4f6d;--bk-ink:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gk-solid:#7db7d9;--gk-ink:#0b1a24;--bk-solid:#e3aeca;--bk-ink:#2a0f1d}}
+:root[data-theme="dark"]{--gk-solid:#7db7d9;--gk-ink:#0b1a24;--bk-solid:#e3aeca;--bk-ink:#2a0f1d}
+.gtile.bk[aria-pressed="true"]{background:var(--bk-solid);border-color:var(--bk-solid);color:var(--bk-ink)}
+.gh.bk{background:var(--bk-solid);color:var(--bk-ink)}
+.row.done{background:var(--surface2)}
+.ovr.check{border-color:var(--honey);background:var(--honeybg);border-width:2px}
+.row.done .nm::after{content:" ✓";color:var(--ok-solid);font-weight:700}
+.saving{font-size:12px;color:var(--muted);font-weight:600}
+.syncbar{position:sticky;top:0;z-index:5;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--leer-solid);color:var(--leer-ink);font-weight:600}
+.acards{display:none;gap:10px}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.acard.off{opacity:.65}
+.acard .ah{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.acard .fl2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.kvs{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:2px}
+.kv{display:grid;font-size:13px;color:var(--muted)}
+.kv b{color:var(--ink);font-size:15px}
+.acard .btn{width:100%;min-height:48px;margin-top:4px}
+@media (max-width:700px){.atable{display:none}.acards{display:grid}}
+.otab td:nth-child(3) input{min-width:0}
+@media (max-width:700px){
+  .otab.group{overflow:visible}
+  .otab table,.otab tbody{display:block}
+  .otab thead{display:none}
+  .otab tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 12px;padding:12px 14px;border-top:1px solid var(--line)}
+  .otab tr:first-child{border-top:0}
+  .otab td{display:block;border:0;padding:0;min-width:0}
+  .otab td:first-child{grid-column:1 / -1}
+  .otab td.r{text-align:right}
+  .otab td:nth-child(3)::before{content:"Menge ";font-size:12px;color:var(--muted);margin-right:4px}
+  .otab td:nth-child(4){min-width:76px}
+  .otab td[colspan]{padding:6px 14px;margin:-12px -14px;grid-column:1 / -1}
+}
+.note.dismissable{position:relative;padding-right:48px}
+.xbtn{position:absolute;top:4px;right:6px;width:40px;height:40px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:8px}
+.xbtn:hover{background:rgba(0,0,0,.08)}
+.hintlink{margin:4px 0}
+.hintlink button{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:8px 0;min-height:40px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>.hb-zurueck{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;background:#2e4c25;color:#f7f1e1;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;font:600 15px/1.2 Quicksand,system-ui,sans-serif;text-decoration:none}.hb-zurueck:focus-visible{outline:3px solid #cca168;outline-offset:-3px}</style><a class="hb-zurueck" href="../">‹ Honigbrot intern</a>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">Honigbrot · Warenwirtschaft</div>
+      <h1>Bestand prüfen und bestellen</h1>
+    </div>
+    <div class="topgrid">
+      <div class="who"><label for="who">Wer prüft gerade?</label><input id="who" type="text" placeholder="Vorname" autocomplete="off"></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche"></nav>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div id="toast" hidden></div>
+<div id="modal" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var KUNDENNR='';
+var LAGER=['Kühlung','Tiefkühl','Obst & Gemüse','Brot & Frisch','Trockenlager','Getränke & Bar','Verbrauch & Reinigung'];
+var FRISCH=['Kühlung','Obst & Gemüse','Brot & Frisch'];
+var KANAELE=['CC','Supermarkt','Anderer'];
+var KLABEL={CC:'Chefs Culinar',Supermarkt:'Supermarkt',Anderer:'Andere Lieferanten'};
+var GH={Bestellen:['cc','Küche','montags bis 10 Uhr prüfen'],Backen:['bk','Backen (Konditorei)','montags bis 10 Uhr prüfen'],Bar:['gk','Bar','montags bis 10 Uhr prüfen']};
+var BARKAT=['Getränke alkoholisch','Getränke alkoholfrei','Obst & Gemüse','Trockenlager','Sirup','Eisartikel','To-go'];
+var ln=function(a){return a.langname||a.name};
+var nrtxt=function(a){return a.nr||(a.kanal==='CC'?(a.hinweis?'CC-Nr. unbekannt, '+a.hinweis:'CC-Nr. fehlt'):'')};
+var LIEFERTAGE=[2,4];       // Dienstag, Donnerstag
+var SCHLUSS_STUNDE=15;      // Bestellschluss am Vortag der Lieferung, 15 Uhr
+var STAT={ok:'Genug',knapp:'Knapp',leer:'Leer'};
+var S={pend:{},lastTap:0,confirmZero:false,art:new Map(),best:[],tab:'pruefen',lager:'Zu prüfen',q:'',who:'',db:null,canWrite:true,override:{},ready:false,pending:false,onlyProv:false,artKanal:'Alle',busy:false,error:'',confirmRest:false,keep:{},gruppe:'Bestellen'};
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var nf=function(n,d){return n==null?'–':Number(n).toLocaleString('de-DE',{maximumFractionDigits:d==null?2:d})};
+var eur=function(n){return n==null?'–':Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'})};
+var pad=function(n){return String(n).padStart(2,'0')};
+var dayKey=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var parseDay=function(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+var fdate=function(d,o){return d.toLocaleDateString('de-DE',o||{weekday:'short',day:'2-digit',month:'2-digit'})};
+var num=function(v){if(v===''||v==null)return null;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+var timer;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(function(){t.hidden=true},3800)}
+function sorted(arr){return arr.slice().sort(function(a,b){var ga=a.kanal==='CC'?0:1,gb=b.kanal==='CC'?0:1;if(ga!==gb)return ga-gb;var la=LAGER.indexOf(a.lager),lb=LAGER.indexOf(b.lager);if(la!==lb)return la-lb;return String(a.name).localeCompare(String(b.name),'de')})}
+
+/* ---------- Regeln ---------- */
+function rhythmus(a){return a.rhythmus==='mo+mi'?'mo+mi':'mo'}
+function gruppe(a){var b=a.bereich==='Einkaufen'?'':(a.bereich==='Getränke'?'Bar':a.bereich);return b||(a.kanal==='Anderer'?'Bar':'Bestellen')}
+/* Ein Artikel kann in mehreren Bereichen geprüft werden (z. B. Mascarpone in Küche und Backen); Bestand und Meldung bleiben dieselben. */
+function inGruppe(a,g){return gruppe(a)===g||(a.bereiche||[]).indexOf(g)>=0}
+/* Unterteilung innerhalb eines Bereichs: in der Bar nach Bar-Kategorie, sonst nach Lagerort. */
+function unterteil(a,g){return g==='Bar'?(BARKAT.indexOf(a.barkat)>=0?a.barkat:'Sonstiges'):a.lager}
+function unterteile(g){return g==='Bar'?BARKAT.concat(['Sonstiges']):LAGER}
+function bezugsquelle(a){return a.lieferant||KLABEL[a.kanal]||a.kanal}
+function istStandard(a){return a.typ!=='besonders'}
+function rhythmusText(a){return rhythmus(a)==='mo+mi'?'Mo + Mi':'Mo'}
+function menge(a){return a.menge!=null?a.menge:(a.soll!=null?a.soll:null)}
+function schwelle(a){return a.schwelle!=null?a.schwelle:(a.min!=null?a.min:null)}
+function schwellenText(a){var s=schwelle(a);if(s==null)return '';return s>0?'Knapp bei '+nf(s)+' oder weniger':'Knapp = nur noch eine Einheit, leer = nichts mehr'}
+function letzteBestellung(){var o=S.best.filter(function(x){return x.status!=='storniert'})[0];return o?new Date(o.datum):null}
+function roundStart(a,now){
+  var r=rhythmus(a);
+  // Wöchentliche Prüfung: Die Einsortierung bleibt stehen, bis die Bestellung abgeschickt (freigegeben) wurde.
+  // Erst danach beginnt die nächste Runde. Sicherung: nach 14 Tagen ohne Bestellung gilt eine Prüfung als veraltet.
+  var grenze=new Date(now.getTime()-14*86400000),lb=letzteBestellung();
+  return lb&&lb>grenze?lb:grenze;
+}
+function needsCheck(a){return !a.geprueft||new Date(a.geprueft)<roundStart(a,new Date())}
+function nextDelivery(now){
+  for(var i=0;i<14;i++){
+    var d=new Date(now);d.setDate(d.getDate()+i);d.setHours(0,0,0,0);
+    if(LIEFERTAGE.indexOf(d.getDay())<0)continue;
+    var cut=new Date(d);cut.setDate(cut.getDate()-1);cut.setHours(SCHLUSS_STUNDE,0,0,0);
+    if(now<cut)return {lieferung:d,schluss:cut};
+  }
+  return null;
+}
+var PRUEF_STUNDE=10; // Prüffrist montags 10 Uhr, damit bis zum CC-Bestellschluss um 15 Uhr Zeit zum Vorbereiten bleibt
+function nextCheck(now){
+  for(var i=0;i<9;i++){var d=new Date(now);d.setDate(d.getDate()+i);d.setHours(0,0,0,0);
+    if(d.getDay()!==1)continue;
+    var frist=new Date(d);frist.setHours(PRUEF_STUNDE,0,0,0);var cut=new Date(d);cut.setHours(SCHLUSS_STUNDE,0,0,0);
+    if(now<cut)return {frist:frist,abgelaufen:now>frist};
+  }
+  return null;
+}
+function offenMap(){
+  var m={};
+  S.best.filter(function(o){return o.status==='offen'}).forEach(function(o){(o.zeilen||[]).forEach(function(z){m[z.id]=(m[z.id]||0)+Number(z.menge||0)})});
+  return m;
+}
+/* Eine offene Bestellung deckt einen Artikel nur ab, solange sie unterwegs ist oder die Meldung aus der Zeit bis zur Lieferung stammt.
+   Wird er danach (nach dem Liefertag) erneut knapp/leer gemeldet, gehört er wieder in den Vorschlag, auch wenn der Wareneingang nie gebucht wurde. */
+function blockiert(a){
+  var now=new Date(),g=a.geprueft?new Date(a.geprueft):null;
+  return S.best.some(function(o){
+    if(o.status!=='offen'||!(o.zeilen||[]).some(function(z){return z.id===a.id}))return false;
+    if(!o.lieferung)return true;
+    var ende=parseDay(o.lieferung);ende.setDate(ende.getDate()+1);
+    return now<ende||!g||g<ende;
+  });
+}
+function liste(cc){
+  var offen=offenMap(),lines=[],ungeprueft=[],ohneMenge=[],aktiv=[];
+  var extras=[];
+  S.art.forEach(function(a){if(a.aktiv===false||((a.kanal==='CC')!==cc))return;if(istStandard(a))aktiv.push(a);else if(a.extra&&!offen[a.id])extras.push(a)});
+  sorted(aktiv).forEach(function(a){
+    if(needsCheck(a))ungeprueft.push(a);
+    if(a.status!=='knapp'&&a.status!=='leer')return;
+    if(blockiert(a))return;
+    var m=menge(a);
+    // Ohne hinterlegte Standardmenge wird 1 vorgeschlagen (früher 0: solche Artikel fielen beim Freigeben still heraus).
+    if(m==null){var vor=schwelle(a)>0?schwelle(a):1;ohneMenge.push(a);lines.push({a:a,standard:null,menge:S.override[a.id]!=null?S.override[a.id]:vor,ohne:true});return}
+    var v=S.override[a.id]!=null?S.override[a.id]:m;
+    lines.push({a:a,standard:m,menge:v});
+  });
+  extras.forEach(function(a){var v=S.override[a.id]!=null?S.override[a.id]:a.extra.menge;lines.push({a:a,standard:a.extra.menge,menge:v,extra:true})});
+  var ord=sorted(lines.map(function(l){return l.a})).map(function(a){return a.id});
+  lines.sort(function(x,y){return ord.indexOf(x.a.id)-ord.indexOf(y.a.id)});
+  return {lines:lines,ungeprueft:ungeprueft,ohneMenge:ohneMenge,gesamt:aktiv.length,offen:offen};
+}
+
+/* ---------- Rendering ---------- */
+function render(){
+  S.pending=false;
+  renderHead();
+  if(S.needPin){$('#view').innerHTML='<div class="note" style="max-width:380px;margin:24px auto"><b>PIN eingeben</b><p style="margin:6px 0 10px">Den PIN bekommst du von Miriam.</p>'+'<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:100%;margin-bottom:10px">'+(S.pinMsg?'<p style="color:var(--warn);margin:0 0 10px">'+esc(S.pinMsg)+'</p>':'')+'<button class="btn primary" type="button" data-act="pinok">Weiter</button></div>';var pi=$('#pin');if(pi)pi.focus();return}
+  if(S.error){$('#view').innerHTML='<div class="note warn">'+esc(S.error)+'</div>';return}
+  if(!S.ready){$('#view').innerHTML='<div class="empty">Artikel werden geladen…</div>';return}
+  if(S.tab==='pruefen')viewPruefen();
+  else if(S.tab==='bestellen')viewBestellen();
+  else if(S.tab==='besonders')viewBesonders();
+  else viewArtikel();
+  hintBar(S.tab);
+  var n=Object.keys(S.pend).filter(function(k){return S.pend[k].fehler}).length;
+  if(n)$('#view').insertAdjacentHTML('afterbegin','<div class="syncbar">'+n+' Eingabe'+(n>1?'n sind':' ist')+' noch nicht gespeichert. Seite bitte offen lassen, es wird automatisch erneut versucht.</div>');
+}
+/* Die Anleitung oben in jedem Reiter lässt sich wegklicken; die Wahl wird je Gerät gemerkt. */
+function hintBar(key){
+  var first=document.querySelector('#view .note:not(.warn)');if(!first)return;
+  var hidden=false;try{hidden=localStorage.getItem('hb-hide-'+key)==='1'}catch(e){}
+  if(hidden){first.outerHTML='<div class="hintlink"><button type="button" data-act="hint" data-k="'+key+'" data-v="show">Anleitung einblenden</button></div>';return}
+  first.classList.add('dismissable');
+  first.insertAdjacentHTML('beforeend','<button type="button" class="xbtn" data-act="hint" data-k="'+key+'" data-v="hide" aria-label="Anleitung ausblenden">×</button>');
+}
+function renderHead(){
+  var cc=S.ready?liste(true):{lines:[]},sm=S.ready?liste(false):{lines:[]};
+  var nex=S.ready?[...S.art.values()].filter(function(a){return a.extra&&a.aktiv!==false}).length:0;
+  var tabs=[['pruefen','Prüfen',0],['besonders','Besonderes',nex],['bestellen','Bestellen',cc.lines.length+sm.lines.length],['artikel','Artikel',0]];
+  $('#tabs').innerHTML=tabs.map(function(t){return '<button class="tab" role="tab" type="button" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+(t[2]?' <span class="badge">'+t[2]+'</span>':'')+'</button>'}).join('');
+}
+function rowHtml(a){
+  var st=a.status,chk=needsCheck(a);
+  var when=a.geprueft?new Date(a.geprueft):null;
+  var wtxt=when?(chk?'zuletzt ':'')+fdate(when)+(a.von?' ('+esc(a.von)+')':''):'noch nie geprüft';
+  var offen=S.ready?offenMap()[a.id]:0;
+  var dis=S.canWrite?'':' disabled';
+  // Ist die Prüfung dieser Runde noch offen (chk), gilt die alte Antwort nur als Hinweis und ist nicht vorgewählt.
+  var cur=chk?null:st,pend=S.pend[a.id];
+  var btn=function(k){return '<button class="tb '+k+(cur===k?' on':'')+(chk&&st===k?' prev':'')+'" type="button" data-act="set" data-id="'+esc(a.id)+'" data-s="'+k+'" aria-pressed="'+(cur===k)+'"'+dis+'>'+STAT[k]+'</button>'};
+  return '<div class="row'+(chk?' stale':'')+(S.keep[a.id]&&!chk?' done':'')+'" data-row="'+esc(a.id)+'"><div><div class="nm">'+esc(a.name)+'</div>'+(pend?'<div class="saving">'+(pend.fehler?'noch nicht gespeichert, neuer Versuch läuft':'wird gespeichert…')+'</div>':'')+'<div class="sub"><span class="kn">'+esc(bezugsquelle(a))+'</span>'+esc(a.einheit)+' · <span class="age">'+wtxt+'</span>'+(offen?' · bestellt: '+nf(offen):'')+'</div>'+(schwelle(a)==null?'':'<div class="sub"><b>'+schwellenText(a)+'</b> (in der Einheit oben)</div>')+(a.anmerkung?'<div class="sub anm">Hinweis: '+esc(a.anmerkung)+'</div>':'')+'</div>'+
+    '<div class="tri">'+btn('ok')+btn('knapp')+btn('leer')+'</div></div>';
+}
+function filtered(){
+  var q=S.q.trim().toLowerCase();
+  return sorted([...S.art.values()].filter(function(a){
+    if(a.aktiv===false||!istStandard(a))return false;
+    if(S.gruppe!=='Alle'&&!inGruppe(a,S.gruppe))return false;
+    if(S.lager==='Zu prüfen'){if(!needsCheck(a)&&!S.keep[a.id])return false}
+    else if(S.lager==='Geprüft'){if(needsCheck(a))return false}
+    else if(S.lager!=='Alle'&&unterteil(a,S.gruppe)!==S.lager)return false;
+    return !q||String(a.name).toLowerCase().indexOf(q)>=0;
+  }));
+}
+function listPruefen(){
+  var items=filtered(),g=S.gruppe,U=unterteile(g);
+  if(!items.length)return '<div class="empty">'+(S.lager==='Zu prüfen'?'Alles geprüft. Gut gemacht!':'Keine Artikel gefunden.')+'</div>';
+  items.sort(function(x,y){var d=U.indexOf(unterteil(x,g))-U.indexOf(unterteil(y,g));return d||String(x.name).localeCompare(String(y.name),'de')});
+  var gh=GH[g]||GH.Bestellen,out='<div class="gh '+gh[0]+'"><b>'+gh[1]+'</b><span>'+gh[2]+'</span></div>',cur=null;
+  items.forEach(function(a){
+    var u=unterteil(a,g);
+    if(u!==cur){if(cur!==null)out+='</div>';cur=u;out+='<h2>'+esc(u)+'</h2><div class="group">'}
+    out+=rowHtml(a);
+  });
+  return out+'</div>';
+}
+function viewPruefen(){
+  var allAll=[...S.art.values()].filter(function(a){return a.aktiv!==false&&istStandard(a)});
+  var all=allAll.filter(function(a){return inGruppe(a,S.gruppe)});
+  var open=all.filter(needsCheck);
+  var chips='<button class="chip" type="button" data-act="lager" data-l="Zu prüfen" aria-pressed="'+(S.lager==='Zu prüfen')+'">Zu prüfen <small>'+open.length+'</small></button>'+
+    '<button class="chip" type="button" data-act="lager" data-l="Geprüft" aria-pressed="'+(S.lager==='Geprüft')+'">Geprüft <small>'+(all.length-open.length)+'</small></button>'+
+    '<button class="chip" type="button" data-act="lager" data-l="Alle" aria-pressed="'+(S.lager==='Alle')+'">Alle <small>'+all.length+'</small></button>';
+  unterteile(S.gruppe).forEach(function(l){
+    var it=all.filter(function(a){return unterteil(a,S.gruppe)===l});if(!it.length)return;
+    var o=it.filter(needsCheck).length;
+    chips+='<button class="chip" type="button" data-act="lager" data-l="'+esc(l)+'" aria-pressed="'+(S.lager===l)+'">'+esc(l)+' <small>'+o+'/'+it.length+'</small></button>';
+  });
+  var restN=filtered().filter(needsCheck).length;
+  var gz=function(g){return allAll.filter(function(a){return inGruppe(a,g)&&needsCheck(a)}).length};
+  var tile=function(g,cls,titel,sub){var n=gz(g);return '<button class="gtile '+cls+'" type="button" data-act="gruppe" data-g="'+g+'" aria-pressed="'+(S.gruppe===g)+'"><span class="gt">'+titel+'</span><span class="gs">'+sub+'</span><span class="gn">'+(n?n+' noch offen':'alles geprüft')+'</span></button>'};
+  var gchips='<div class="gtiles" role="group" aria-label="Bereich wählen">'+tile('Bestellen','cc','Küche','Chefs Culinar · montags bis 10 Uhr')+tile('Backen','bk','Backen','Konditorei · montags bis 10 Uhr')+tile('Bar','gk','Bar','Getränke, Kaffee, Eis, To-go')+'</div>';
+  $('#view').innerHTML='<div class="note"><b>So geht es:</b> Zu jedem Artikel eine Taste tippen. <b>Genug</b> = reicht locker bis zur nächsten Lieferung. <b>Knapp</b> = reicht nicht mehr lange, bitte nachbestellen. <b>Leer</b> = nichts mehr da. Die Taste wird sofort gespeichert, erledigte Artikel bekommen einen Haken. Vertippt? Einfach die richtige Taste tippen. Alle Bereiche montags bis 10 Uhr.</div>'+
+    '<div class="bar"><span class="muted">Brauchst du etwas, das nicht zur Routine gehört?</span><button class="btn small" type="button" data-act="tab" data-tab="besonders">Besonderen Artikel hinzufügen</button></div>'+
+    gchips+'<div class="fl">Innerhalb des Bereichs anzeigen</div><div class="chips sub">'+chips+'</div><div class="bar"><input id="q" type="search" placeholder="Artikel suchen" value="'+esc(S.q)+'" aria-label="Artikel suchen">'+
+    (restN&&S.canWrite?'<button class="btn" type="button" data-act="rest">'+(S.confirmRest?'Sicher? Nochmal tippen: '+restN+' auf Genug':'Alle übrigen ('+restN+') auf Genug')+'</button>':'')+'</div>'+
+    '<div id="list">'+listPruefen()+'</div>';
+}
+function viewBestellen(){
+  var v=liste(true),nd=nextDelivery(new Date()),html='';
+  html+='<div class="note">Vorschlag für Chefs Culinar (Kd.-Nr. '+KUNDENNR+'): alle Artikel, die als <b>knapp</b> oder <b>leer</b> gemeldet sind und noch nicht bestellt wurden, jeweils in der Standardmenge. '+(nd?'Bestellung bis '+fdate(nd.schluss)+', '+SCHLUSS_STUNDE+':00 Uhr, dann Lieferung '+fdate(nd.lieferung)+'.':'')+'</div>';
+  if(v.ungeprueft.length)html+='<div class="note warn"><b>'+v.ungeprueft.length+' CC-Artikel sind in dieser Runde noch nicht geprüft.</b> Mach die Prüfung bitte erst unter „Prüfen“ fertig, sonst fehlen sie im Vorschlag.</div>';
+  var heute0=new Date();heute0.setHours(0,0,0,0);
+  var haengt=S.best.filter(function(o){return o.status==='offen'&&o.lieferung&&parseDay(o.lieferung)<heute0});
+  if(haengt.length)html+='<div class="note warn"><b>Noch offen, obwohl die Lieferung fällig war:</b> '+haengt.map(function(o){return 'Bestellung vom '+fdate(new Date(o.datum),{day:'2-digit',month:'2-digit'})}).join(', ')+'. Bitte unten „Lieferung gebucht“ tippen, sonst bleiben diese Artikel hier ausgeblendet, solange sie nicht neu gemeldet werden.</div>';
+  if(v.ohneMenge.length)html+='<div class="note"><b>Ohne Standardmenge (gelb markiert), vorgeschlagen ist die „Knapp bei“-Menge oder 1:</b> '+v.ohneMenge.map(function(a){return esc(a.name)}).join(', ')+'. Bitte die Menge prüfen. Was du beim Freigeben einträgst, wird als Standardmenge gemerkt.</div>';
+  var nullen=v.lines.filter(function(l){return !(l.menge>0)});
+  if(nullen.length)html+='<div class="note warn"><b>Menge 0, wird nicht bestellt:</b> '+nullen.map(function(l){return esc(l.a.name)}).join(', ')+'.</div>';
+  if(!v.lines.length)html+='<div class="empty">Aktuell ist nichts nachzubestellen.</div>';
+  else{
+    var net=0,brut=0,cur=null;
+    html+='<div class="group scroll otab"><table><thead><tr><th>Artikel</th><th>Meldung</th><th class="r">Menge</th><th class="r">Preis netto</th></tr></thead><tbody>';
+    v.lines.forEach(function(l){
+      var a=l.a;
+      if(a.lager!==cur){cur=a.lager;html+='<tr><td colspan="4" style="background:var(--surface2);font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase">'+esc(cur)+'</td></tr>'}
+      var s=(a.preis||0)*l.menge;net+=s;brut+=s*(1+(a.ust||7)/100);
+      html+='<tr><td><div class="nm">'+esc(ln(a))+'</div><div class="sub">'+esc(nrtxt(a))+' · '+esc(a.einheit)+(l.extra&&a.extra.anlass?' · '+esc(a.extra.anlass):'')+(l.ohne?' · Menge prüfen':'')+(v.offen[a.id]?' · in offener Bestellung: '+nf(v.offen[a.id]):'')+(a.anmerkung?' · '+esc(a.anmerkung):'')+'</div></td><td>'+(l.extra?'<span class="pill sonder">Sonderbedarf</span>':'<span class="pill '+a.status+'">'+STAT[a.status]+'</span>')+'</td>'+
+        '<td class="r"><input class="ovr'+(l.ohne?' check':'')+'" id="o-'+esc(a.id)+'" type="number" inputmode="decimal" min="0" step="'+(Number(a.schritt)||1)+'" value="'+l.menge+'" data-id="'+esc(a.id)+'" aria-label="Menge '+esc(a.name)+'"></td>'+
+        '<td class="r" id="p-'+esc(a.id)+'">'+eur(s)+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+    var leer=v.lines.filter(function(l){return l.a.status==='leer'}).length;
+    if(leer)html+='<div class="note warn"><b>'+leer+' Artikel sind schon leer.</b> Bis zur Lieferung fehlen sie. Wenn sie gebraucht werden, bitte vorher im Supermarkt besorgen.</div>';
+    html+='<div class="tot"><div>Summe netto <b id="sumnet">'+eur(net)+'</b> · brutto ca. <span id="sumbrut">'+eur(brut)+'</span></div><button class="btn primary" type="button" data-act="freigeben"'+(S.canWrite&&!S.busy?'':' disabled')+'>'+(S.confirmZero?'Trotzdem freigeben':'Bestellung freigeben')+'</button></div>';
+  }
+  html+=andereHtml();
+  var offene=S.best.filter(function(o){return o.status==='offen'});
+  html+='<h2>Offene Bestellungen</h2><div class="group">'+(offene.length?offene.map(orderHtml).join(''):'<div class="empty">Keine offene Bestellung.</div>')+'</div>';
+  var alt=S.best.filter(function(o){return o.status!=='offen'}).slice(0,6);
+  if(alt.length)html+='<h2>Zuletzt abgeschlossen</h2><div class="group">'+alt.map(orderHtml).join('')+'</div>';
+  $('#view').innerHTML=html;
+}
+function orderHtml(o){
+  var d=new Date(o.datum);
+  var st=o.status==='offen'?'<span class="flag">offen</span>':(o.status==='geliefert'?'<span class="flag off">geliefert</span>':'<span class="flag off">storniert</span>');
+  return '<div class="order"><div><span class="nm">Bestellung vom '+fdate(d,{day:'2-digit',month:'2-digit',year:'numeric'})+'</span> '+st+
+    '<div class="sub">Lieferung '+(o.lieferung?fdate(parseDay(o.lieferung)):'–')+' · '+(o.zeilen||[]).length+' Positionen · '+eur(o.summe)+(o.von?' · '+esc(o.von):'')+'</div></div>'+
+    '<div class="actions"><button class="btn small" type="button" data-act="text" data-id="'+esc(o.id)+'">Bestelltext</button>'+
+    (o.status==='offen'?'<button class="btn small primary" type="button" data-act="eingang" data-id="'+esc(o.id)+'"'+(S.canWrite?'':' disabled')+'>Lieferung gebucht</button><button class="btn small ghost" type="button" data-act="storno" data-id="'+esc(o.id)+'"'+(S.canWrite?'':' disabled')+'>Stornieren</button>':'')+'</div></div>';
+}
+/* Artikel, die nicht bei Chefs Culinar bestellt werden (Getränke, Supermarkt): stehen im Bestellen-Reiter unter dem CC-Vorschlag. */
+function andereHtml(){
+  var v=liste(false);
+  if(!v.lines.length)return '';
+  var html='<h2>Andere Lieferanten und Supermarkt</h2><div class="note">Diese Artikel werden nicht bei Chefs Culinar bestellt, sondern beim jeweiligen Lieferanten. Wenn sie bestellt oder gekauft sind, „Besorgt“ tippen. Dann gelten sie wieder als <b>genug</b>.</div>';
+  var quellen=[];v.lines.forEach(function(l){var q=bezugsquelle(l.a);if(quellen.indexOf(q)<0)quellen.push(q)});
+  quellen.sort(function(x,y){return x.localeCompare(y,'de')}).forEach(function(k){
+    var ls=v.lines.filter(function(l){return bezugsquelle(l.a)===k});if(!ls.length)return;
+    html+='<div class="fl">'+esc(k)+'</div><div class="group">'+ls.map(function(l){
+      var a=l.a;
+      return '<div class="row"><div><div class="nm">'+nf(l.menge)+' × '+esc(ln(a))+' '+(l.extra?'<span class="pill sonder">Sonderbedarf</span>':'<span class="pill '+a.status+'">'+STAT[a.status]+'</span>')+'</div><div class="sub">'+esc(a.einheit)+(l.extra&&a.extra.anlass?' · '+esc(a.extra.anlass):'')+(a.anmerkung?' · '+esc(a.anmerkung):'')+'</div></div>'+
+        '<button class="btn primary" type="button" data-act="gekauft" data-id="'+esc(a.id)+'"'+(S.canWrite&&!S.busy?'':' disabled')+'>Besorgt</button></div>';
+    }).join('')+'</div>';
+  });
+  return html+'<div class="tot"><span class="muted">Liste zum Weitergeben</span><button class="btn" type="button" data-act="copyeinkauf">Liste kopieren</button></div>';
+}
+function viewBesonders(){
+  var all=[...S.art.values()].filter(function(a){return a.aktiv!==false&&!istStandard(a)});
+  var auf=sorted(all.filter(function(a){return a.extra})),rest=sorted(all.filter(function(a){return !a.extra}));
+  var wo=function(a){return a.kanal==='CC'?'bei CC bestellen':(a.kanal==='Anderer'?'bei anderem Lieferanten':'im Supermarkt kaufen')};
+  var html='<div class="note"><b>Besondere Artikel</b> gehören nicht zur Routine-Prüfung. Sie landen nur dann im Bestellvorschlag, wenn jemand sie hier hinzufügt, zum Beispiel für ein Event, ein Wochengericht, Saisonware oder frische Sachen aus dem Supermarkt. Nach dem Bestellen oder Besorgen verschwinden sie wieder von der Liste.</div>'+
+    '<div class="bar"><button class="btn primary" type="button" data-act="sondernew"'+(S.canWrite?'':' disabled')+'>+ Neuen besonderen Artikel anlegen</button></div>'+
+    '<h2>Gerade auf der Liste</h2><div class="group">'+(auf.length?auf.map(function(a){return '<div class="row" style="grid-template-columns:1fr auto"><div><div class="nm">'+nf(a.extra.menge)+' × '+esc(a.name)+' <span class="kn">'+wo(a)+'</span></div><div class="sub">'+esc(a.einheit)+(a.extra.anlass?' · '+esc(a.extra.anlass):'')+(a.extra.von?' · von '+esc(a.extra.von):'')+'</div></div><button class="btn small ghost" type="button" data-act="sonderweg" data-id="'+esc(a.id)+'"'+(S.canWrite?'':' disabled')+'>Entfernen</button></div>'}).join(''):'<div class="empty">Im Moment steht nichts Besonderes auf der Liste.</div>')+'</div>'+
+    '<h2>Besondere Artikel zum Hinzufügen</h2><div class="group">'+(rest.length?rest.map(function(a){return '<div class="row" style="grid-template-columns:1fr auto"><div><div class="nm">'+esc(a.name)+' <span class="kn">'+wo(a)+'</span></div><div class="sub">'+esc(a.einheit)+(a.notiz?' · '+esc(a.notiz):'')+'</div></div><button class="btn small primary" type="button" data-act="sonderadd" data-id="'+esc(a.id)+'"'+(S.canWrite?'':' disabled')+'>Hinzufügen</button></div>'}).join(''):'<div class="empty">Noch keine besonderen Artikel angelegt.</div>')+'</div>';
+  $('#view').innerHTML=html;
+}
+function sonderDialog(a){
+  var neu=!a;
+  openModal('<h3>'+(neu?'Neuer besonderer Artikel':'Besonderen Artikel hinzufügen')+'</h3>'+
+    (neu?'<div class="fg"><label class="full">Was wird gebraucht?<input id="s-name" placeholder="z. B. Granatäpfel"></label><label class="full">Wo besorgen?<select id="s-kanal"><option value="CC">Bei Chefs Culinar bestellen</option><option value="Supermarkt">Im Supermarkt kaufen</option></select></label></div>':'<p class="muted" style="margin:0"><b>'+esc(a.name)+'</b> · '+esc(a.einheit)+'</p>')+
+    '<div class="fg"><label>Menge<input id="s-menge" type="number" inputmode="decimal" min="0" step="any" value="'+(neu?'1':(menge(a)!=null?menge(a):'1'))+'"></label><label class="full">Anlass (freiwillig)<input id="s-anlass" placeholder="z. B. Event am 14.11."></label></div>'+
+    '<div class="actions"><button class="btn primary" type="button" data-act="sondersave" data-id="'+(neu?'':esc(a.id))+'">Auf die Liste setzen</button><button class="btn ghost" type="button" data-act="close">Abbrechen</button></div>');
+}
+async function sonderSave(id){
+  if(needName())return;
+  var g=function(x){var e=document.getElementById(x);return e?e.value:''};
+  var m=num(g('s-menge'));if(m==null||m<=0){toast('Bitte eine Menge eintragen.');return}
+  var extra={menge:m,anlass:g('s-anlass').trim(),von:S.who.trim(),datum:new Date().toISOString()};
+  try{
+    if(id){await S.db.doc('artikel/'+id).update({extra:extra})}
+    else{
+      var name=g('s-name').trim();if(!name){toast('Bitte einen Namen eintragen.');return}
+      var nid='b'+Date.now().toString(36);
+      await S.db.doc('artikel/'+nid).set({name:name,kanal:g('s-kanal'),lager:'Trockenlager',einheit:'Stück',nr:null,preis:null,ust:7,typ:'besonders',aktiv:true,vorlaeufig:false,schritt:1,status:null,geprueft:null,von:null,notiz:'',extra:extra});
+    }
+    toast('Steht jetzt auf der Liste');closeModal();
+  }catch(e){toast('Konnte nicht speichern: '+(e.message||e.code))}
+}
+function listArtikel(){
+  var q=S.q.trim().toLowerCase();
+  var items=sorted([...S.art.values()].filter(function(a){
+    if(S.artKanal!=='Alle'&&a.kanal!==S.artKanal)return false;
+    if(S.onlyProv&&a.vorlaeufig===false)return false;
+    return !q||String(a.name).toLowerCase().indexOf(q)>=0||String(a.nr||'').indexOf(q)>=0;
+  }));
+  if(!items.length)return '<div class="empty">Keine Artikel gefunden.</div>';
+  var tbl='<div class="group scroll"><table><thead><tr><th>Artikel</th><th>Kanal</th><th class="r">Knapp bei</th><th class="r">Standardmenge</th><th>Prüfung</th><th></th></tr></thead><tbody>'+
+    items.map(function(a){return '<tr data-act="edit" data-id="'+esc(a.id)+'" style="cursor:pointer"><td><div class="nm">'+esc(a.name)+(a.aktiv===false?'<span class="flag off">inaktiv</span>':'')+(a.typ==='besonders'?'<span class="flag">besonders</span>':'')+(a.vorlaeufig!==false?'<span class="flag">vorläufig</span>':'')+'</div><div class="sub">'+esc(a.lager)+' · '+esc(a.einheit)+'</div></td><td>'+esc(a.kanal)+'</td><td class="r">'+(schwelle(a)==null?'–':'≤ '+nf(schwelle(a)))+'</td><td class="r">'+nf(menge(a))+'</td><td>'+rhythmusText(a)+'</td><td><button class="btn small ghost" type="button" data-act="edit" data-id="'+esc(a.id)+'">Ändern</button></td></tr>'}).join('')+'</tbody></table></div>';
+  return '<div class="atable">'+tbl+'</div><div class="acards">'+items.map(cardHtml).join('')+'</div>';
+}
+function cardHtml(a){
+  var fl=(a.aktiv===false?'<span class="flag off">inaktiv</span>':'')+(a.typ==='besonders'?'<span class="flag">besonders</span>':'')+(a.vorlaeufig!==false?'<span class="flag">vorläufig</span>':'');
+  var kv=function(k,v){return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'};
+  return '<article class="acard'+(a.aktiv===false?' off':'')+'"><div class="ah"><div class="nm">'+esc(a.name)+'</div><div class="fl2">'+fl+'</div></div>'+
+    (ln(a)!==a.name?'<div class="sub">'+esc(ln(a))+'</div>':'')+
+    '<div class="sub">'+esc(a.lager)+' · '+esc(a.einheit)+(a.nr?' · Nr. '+esc(a.nr):'')+'</div>'+
+    '<div class="kvs">'+kv('Bestellen bei',esc(bezugsquelle(a)))+kv('Knapp bei',schwelle(a)==null?'–':'≤ '+nf(schwelle(a)))+kv('Standardmenge',menge(a)==null?'–':nf(menge(a)))+kv('Prüfung',rhythmusText(a))+'</div>'+
+    (a.anmerkung?'<div class="sub anm">Hinweis: '+esc(a.anmerkung)+'</div>':'')+
+    '<button class="btn" type="button" data-act="edit" data-id="'+esc(a.id)+'">Ändern</button></article>';
+}
+function viewArtikel(){
+  var prov=[...S.art.values()].filter(function(a){return a.vorlaeufig!==false&&a.aktiv!==false}).length;
+  $('#view').innerHTML='<div class="note"><b>Knapp bei</b> = ist nur noch so viel da (oder weniger), wird der Artikel als knapp gemeldet, zum Beispiel Sahne bei 6 Litern. <b>Standardmenge</b> = so viel wird nachbestellt, wenn der Artikel knapp oder leer ist (jeweils in der Einheit unter dem Namen). <b>Prüfung</b> = Mo: montags bis 10 Uhr, Mo + Mi: auch mittwochs. Werte mit „vorläufig“ sind aus alten Rechnungen und Belegen geschätzt. Bitte prüfen, anpassen und „Werte geprüft“ anhaken (noch <b>'+prov+'</b> offen).</div>'+
+    '<div class="bar"><input id="q" type="search" placeholder="Name oder Artikelnummer" value="'+esc(S.q)+'" aria-label="Artikel suchen">'+
+    '<select id="fk" aria-label="Kanal filtern"><option>Alle</option>'+KANAELE.map(function(k){return '<option'+(S.artKanal===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>'+
+    '<label style="display:flex;gap:6px;align-items:center"><input id="fp" type="checkbox"'+(S.onlyProv?' checked':'')+' style="min-height:auto;width:20px;height:20px"> nur vorläufige</label>'+
+    '<button class="btn primary" type="button" data-act="neu"'+(S.canWrite?'':' disabled')+'>Neuer Artikel</button></div><div id="list">'+listArtikel()+'</div>';
+}
+function softRender(){
+  if(Date.now()-S.lastTap<2500){if(!S.renderLater){S.renderLater=true;setTimeout(function(){S.renderLater=false;softRender()},2600)}return}
+  var ae=document.activeElement;
+  if(ae&&ae.tagName==='INPUT'&&ae.closest('#view')&&ae.type!=='search'){S.pending=true;return}
+  render();
+}
+
+/* ---------- Modal ---------- */
+function openModal(html){var m=$('#modal');m.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false}
+function closeModal(){var m=$('#modal');m.hidden=true;m.innerHTML=''}
+function bestellText(o){
+  var L=['Guten Tag,','','Bestellung für '+(o.lieferung?fdate(parseDay(o.lieferung),{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}):'die nächste Lieferung')+' (Honigbrot GmbH, Café Honigbrot'+(KUNDENNR?', Kundennummer '+KUNDENNR:'')+'):',''];
+  (o.zeilen||[]).forEach(function(z){
+    L.push('- '+nf(z.menge)+' × '+z.name+' ('+z.einheit+'), '+(z.nr?'Art.-Nr. '+z.nr:'Art.-Nr. unbekannt')+(z.anm?', Hinweis: '+z.anm:''));
+  });
+  L.push('','Vielen Dank und viele Grüße','Café Honigbrot'+(o.von?' ('+o.von+')':''));
+  return L.join('\n');
+}
+function showText(o){
+  openModal('<h3>Bestelltext für Chefs Culinar</h3><p class="muted" style="margin:0">Der Text wird nicht automatisch verschickt. Kopiere ihn und gib die Bestellung über den CC-Weg auf (Telefon, Online-Shop oder E-Mail).</p><textarea class="txt" id="txt" readonly>'+esc(bestellText(o))+'</textarea><div class="actions"><button class="btn primary" type="button" data-act="copytxt">Text kopieren</button><button class="btn ghost" type="button" data-act="close">Schließen</button></div>');
+}
+function copy(text,ta){
+  var done=function(){toast('Kopiert')};
+  var fb=function(){if(ta){ta.focus();ta.select();toast('Markiert. Mit Strg+C oder Halten und Kopieren übernehmen.')}else toast('Kopieren nicht möglich')};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+function editor(a){
+  var neu=!a;a=a||{name:'',kanal:'CC',lager:LAGER[0],einheit:'Stück',nr:'',preis:null,ust:7,menge:null,aktiv:true,vorlaeufig:false,schritt:1,notiz:''};
+  var opt=function(list,v){return list.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
+  var rh=rhythmus(a);
+  openModal('<h3>'+(neu?'Neuer Artikel':'Artikel bearbeiten')+'</h3><div class="fg">'+
+    '<label class="full">Name in der Abfrage<input id="e-name" value="'+esc(a.name)+'"></label>'+(neu?'':'<label class="full">Langbezeichnung für Bestell- und Einkaufsliste<input id="e-langname" value="'+esc(a.langname||'')+'"></label>')+'<label class="full">Hinweis (erscheint in Abfrage und Listen)<input id="e-anm" value="'+esc(a.anmerkung||'')+'"></label>'+
+    '<label>Kanal<select id="e-kanal">'+opt(KANAELE,a.kanal)+'</select></label>'+
+    '<label>Lagerort<select id="e-lager">'+opt(LAGER,a.lager)+'</select></label>'+
+    '<label class="full">Bereich in der Abfrage<select id="e-bereich">'+[['','Automatisch (nach Kanal)'],['Bestellen','Küche'],['Backen','Backen (Konditorei)'],['Bar','Bar']].map(function(o){var b=a.bereich==='Getränke'?'Bar':(a.bereich||'');return '<option value="'+o[0]+'"'+(b===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
+    '<label class="full">Kategorie in der Bar<select id="e-barkat"><option value="">(nur für Bar-Artikel)</option>'+BARKAT.map(function(k){return '<option'+(a.barkat===k?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></label>'+
+    (neu?'':'<label class="full">Lieferant (wenn nicht Chefs Culinar)<input id="e-lieferant" value="'+esc(a.lieferant||'')+'"></label>')+
+    '<label>Einheit beim Bestellen<input id="e-einheit" value="'+esc(a.einheit)+'"></label>'+
+    (neu?'':'<label>Artikelnummer (CC)<input id="e-nr" value="'+esc(a.nr||'')+'"></label>')+
+    '<label>Als knapp melden, wenn nur noch so viel da ist (in der Einheit oben)<input id="e-schwelle" type="number" inputmode="decimal" min="0" step="any" value="'+(schwelle(a)==null?'':schwelle(a))+'"></label>'+
+    '<label>So viel wird nachbestellt (in der Einheit oben)<input id="e-menge" type="number" inputmode="decimal" min="0" step="any" value="'+(menge(a)==null?'':menge(a))+'"></label>'+
+    (neu?'':'<label>Preis netto je Einheit (€)<input id="e-preis" type="number" inputmode="decimal" min="0" step="any" value="'+(a.preis==null?'':a.preis)+'"></label>')+
+    '<label>Art des Artikels<select id="e-typ"><option value="standard">Standard: wird jede Runde geprüft</option><option value="besonders"'+(a.typ==='besonders'?' selected':'')+'>Besonders: nur bei Bedarf hinzufügen</option></select></label>'+
+    (neu?'':
+    '<label>Wann prüfen?<select id="e-rh"><option value="mo"'+(rh==='mo'?' selected':'')+'>Montag früh</option><option value="mo+mi"'+(rh==='mo+mi'?' selected':'')+'>Montag und Mittwoch früh</option></select></label>'+
+    '<label>Mengenschritt<select id="e-schritt"><option value="1"'+((Number(a.schritt)||1)===1?' selected':'')+'>1 (ganze Einheiten)</option><option value="0.5"'+(Number(a.schritt)===0.5?' selected':'')+'>0,5</option></select></label>'+
+    '<label class="full">Notiz<textarea id="e-notiz" rows="2">'+esc(a.notiz||'')+'</textarea></label>'+
+    '<label style="display:flex;gap:8px;align-items:center;grid-column:1 / -1"><input id="e-aktiv" type="checkbox"'+(a.aktiv!==false?' checked':'')+' style="min-height:auto;width:22px;height:22px"> Artikel wird geprüft und bestellt</label>'+
+    '<label style="display:flex;gap:8px;align-items:center;grid-column:1 / -1"><input id="e-ok" type="checkbox"'+(a.vorlaeufig===false?' checked':'')+' style="min-height:auto;width:22px;height:22px"> Werte geprüft (nicht mehr vorläufig)</label>')+
+    '</div><div class="actions"><button class="btn primary" type="button" data-act="saveart" data-id="'+(neu?'':esc(a.id))+'">Speichern</button><button class="btn ghost" type="button" data-act="close">Abbrechen</button></div>');
+}
+
+/* ---------- Aktionen ---------- */
+function needName(){if(!S.who.trim()){toast('Bitte trag oben deinen Namen ein.');$('#who').focus();return true}return false}
+async function setStatus(id,s){
+  var a=S.art.get(id);if(!a)return;
+  // Dieselbe Taste noch einmal: Auswahl zurücknehmen. Das gilt nur, wenn der Artikel in dieser Runde schon geprüft wurde;
+  // bei einer alten Antwort aus der letzten Runde bestätigt die Taste sie stattdessen.
+  // Dieselbe Taste noch einmal ändert nichts mehr (früher wurde die Auswahl dabei gelöscht und der Artikel fehlte in der Bestellung).
+  // Korrigieren: einfach die andere Taste tippen.
+  if(a.status===s&&!needsCheck(a)){toast('Schon gespeichert: '+STAT[s]);return}
+  if(needName())return;
+  var f={status:s,geprueft:new Date().toISOString(),von:S.who.trim()};
+  S.keep[id]=1;  // bleibt bis zum Wechsel der Ansicht sichtbar, damit die Liste unter dem Finger nicht verrutscht
+  Object.assign(a,f);S.pend[id]={f:f};render();
+  speichere(id);
+}
+/* Speichern mit Wiederholung: Eine Eingabe bleibt lokal stehen, bis der Server sie bestätigt hat. */
+async function speichere(id){
+  var p=S.pend[id];if(!p||p.laeuft)return;
+  p.laeuft=true;var f=p.f;
+  try{await S.db.doc('artikel/'+id).update(f);if(S.pend[id]&&S.pend[id].f===f)delete S.pend[id];else if(S.pend[id])S.pend[id].laeuft=false}
+  catch(e){p.laeuft=false;p.fehler=true;toast('Keine Verbindung: Eingabe wird gleich nochmal gespeichert')}
+  softRender();
+}
+function offeneSpeicherungen(){return Object.keys(S.pend).length}
+async function restGenug(){
+  if(needName())return;
+  if(!S.confirmRest){S.confirmRest=true;render();return}
+  S.confirmRest=false;
+  var items=filtered().filter(needsCheck),ok=0,now=new Date().toISOString();
+  S.busy=true;
+  for(var i=0;i<items.length;i++){
+    var a=items[i];
+    try{await S.db.doc('artikel/'+a.id).update({status:'ok',geprueft:now,von:S.who.trim()});S.keep[a.id]=1;delete S.pend[a.id];a.status='ok';a.geprueft=now;a.von=S.who.trim();ok++}
+    catch(e){toast('Gestoppt bei „'+a.name+'“: '+(e.message||e.code));break}
+  }
+  S.busy=false;if(ok)toast(ok+' Artikel auf „Genug“ gesetzt');render();
+}
+async function freigeben(){
+  var v=liste(true),lines=v.lines.filter(function(l){return l.menge>0});
+  if(!lines.length){toast('Keine Positionen zu bestellen.');return}
+  if(needName())return;
+  var nullen=v.lines.filter(function(l){return !(l.menge>0)});
+  if(nullen.length&&!S.confirmZero){S.confirmZero=true;render();toast(nullen.length+' Artikel mit Menge 0 werden nicht bestellt. Nochmal tippen zum Freigeben.');return}
+  S.confirmZero=false;
+  var nd=nextDelivery(new Date()),sum=0;
+  var zeilen=lines.map(function(l){sum+=(l.a.preis||0)*l.menge;return {id:l.a.id,nr:l.a.nr||null,name:ln(l.a),einheit:l.a.einheit,menge:l.menge,preis:l.a.preis||0,ust:l.a.ust||7,meldung:l.extra?'sonder':l.a.status,lager:l.a.lager||null,anm:l.a.anmerkung||null}});
+  var doc={datum:new Date().toISOString(),lieferung:nd?dayKey(nd.lieferung):null,von:S.who.trim(),status:'offen',summe:Math.round(sum*100)/100,zeilen:zeilen};
+  S.busy=true;render();
+  try{var ref=S.db.collection('bestellungen').doc();await ref.set(doc);for(var i=0;i<lines.length;i++){if(lines[i].extra){try{await S.db.doc('artikel/'+lines[i].a.id).update({extra:null})}catch(e){}}else if(lines[i].ohne){try{await S.db.doc('artikel/'+lines[i].a.id).update({menge:lines[i].menge})}catch(e){}}}S.override={};S.busy=false;toast('Bestellung gespeichert. Jetzt bei CC aufgeben.');showText(Object.assign({id:ref.id},doc))}
+  catch(e){S.busy=false;toast('Konnte nicht speichern: '+(e.message||e.code))}
+  render();
+}
+function eingangDialog(o){
+  openModal('<h3>Lieferung buchen</h3><p class="muted" style="margin:0">Tatsächlich gelieferte Mengen eintragen. Vollständig gelieferte Artikel gelten danach als „Genug“, bei Teillieferung als „Knapp“.</p><div class="group">'+(o.zeilen||[]).map(function(z,i){
+    return '<div class="row" style="grid-template-columns:1fr auto"><div><div class="nm">'+esc(z.name)+'</div><div class="sub">bestellt: '+nf(z.menge)+' × '+esc(z.einheit)+'</div></div><input class="rcv" id="rcv-'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+z.menge+'" aria-label="geliefert '+esc(z.name)+'" style="width:96px;text-align:center"></div>'}).join('')+'</div>'+
+    '<div class="actions"><button class="btn primary" type="button" data-act="buche" data-id="'+esc(o.id)+'">Wareneingang buchen</button><button class="btn ghost" type="button" data-act="close">Abbrechen</button></div>');
+}
+async function bucheEingang(id){
+  var o=S.best.find(function(x){return x.id===id});if(!o)return;
+  var zeilen=(o.zeilen||[]).map(function(z,i){var v=num((document.getElementById('rcv-'+i)||{}).value);return Object.assign({},z,{erhalten:v==null?z.menge:v})});
+  var now=new Date().toISOString();
+  S.busy=true;
+  try{
+    for(var i=0;i<zeilen.length;i++){
+      var z=zeilen[i],a=S.art.get(z.id);
+      if(a&&z.erhalten>0)await S.db.doc('artikel/'+z.id).update({status:z.erhalten>=z.menge?'ok':'knapp',geprueft:now,von:S.who.trim()||null});
+    }
+    await S.db.doc('bestellungen/'+id).update({status:'geliefert',geliefertAm:now,zeilen:zeilen});
+    toast('Wareneingang gebucht');closeModal();
+  }catch(e){toast('Buchung gestoppt: '+(e.message||e.code))}
+  S.busy=false;render();
+}
+async function saveArtikel(id){
+  var g=function(x){return document.getElementById(x)||{value:'',checked:x==='e-aktiv'||x==='e-ok'}};
+  var name=g('e-name').value.trim();if(!name){toast('Bitte einen Namen eintragen.');return}
+  var data={name:name,langname:g('e-langname').value.trim()||null,anmerkung:g('e-anm').value.trim()||null,kanal:g('e-kanal').value,lager:g('e-lager').value,bereich:g('e-bereich').value,barkat:g('e-barkat').value||null,einheit:g('e-einheit').value.trim()||'Stück',nr:g('e-nr').value.trim()||null,
+    menge:num(g('e-menge').value),schwelle:num(g('e-schwelle').value),preis:num(g('e-preis').value),typ:g('e-typ').value,rhythmus:g('e-rh').value||'mo',schritt:parseFloat(g('e-schritt').value)||1,
+    notiz:g('e-notiz').value.trim(),aktiv:g('e-aktiv').checked,vorlaeufig:!g('e-ok').checked};
+  if(document.getElementById('e-lieferant'))data.lieferant=g('e-lieferant').value.trim()||null;
+  try{
+    if(id){await S.db.doc('artikel/'+id).update(data)}
+    else{var nid='x'+Date.now().toString(36);await S.db.doc('artikel/'+nid).set(Object.assign({ust:7,status:null,geprueft:null,von:null},data))}
+    toast('Artikel gespeichert');closeModal();
+  }catch(e){toast('Konnte nicht speichern: '+(e.message||e.code))}
+}
+async function gekauft(id){
+  var a=S.art.get(id);if(!a||needName())return;
+  var now=new Date().toISOString();S.busy=true;render();
+  try{
+    if(istStandard(a)){await S.db.doc('artikel/'+id).update({status:'ok',geprueft:now,von:S.who.trim()});a.status='ok';a.geprueft=now;a.von=S.who.trim()}
+    else{await S.db.doc('artikel/'+id).update({extra:null});a.extra=null}
+    toast(a.name+' gebucht')}
+  catch(e){toast('Konnte nicht buchen: '+(e.message||e.code))}
+  S.busy=false;render();
+}
+var actions={
+  tab:function(d){S.tab=d.tab;S.q='';S.keep={};render()},
+  lager:function(d){S.lager=d.l;S.confirmRest=false;S.keep={};render()},
+  gruppe:function(d){S.gruppe=d.g;S.confirmRest=false;S.keep={};render()},
+  set:function(d){setStatus(d.id,d.s)},
+  rest:restGenug,
+  freigeben:freigeben,
+  text:function(d){var o=S.best.find(function(x){return x.id===d.id});if(o)showText(o)},
+  copytxt:function(){var t=document.getElementById('txt');copy(t.value,t)},
+  eingang:function(d){var o=S.best.find(function(x){return x.id===d.id});if(o)eingangDialog(o)},
+  buche:function(d){bucheEingang(d.id)},
+  storno:async function(d){try{await S.db.doc('bestellungen/'+d.id).update({status:'storniert'});toast('Bestellung storniert')}catch(e){toast('Fehler: '+(e.message||e.code))}},
+  gekauft:function(d){gekauft(d.id)},
+  sondernew:function(){sonderDialog(null)},
+  sonderadd:function(d){var a=S.art.get(d.id);if(a)sonderDialog(a)},
+  sondersave:function(d){sonderSave(d.id||null)},
+  sonderweg:async function(d){try{await S.db.doc('artikel/'+d.id).update({extra:null});toast('Von der Liste genommen')}catch(e){toast('Fehler: '+(e.message||e.code))}},
+  copyeinkauf:function(){var v=liste(false),L=[],Q=[];v.lines.forEach(function(l){var q=bezugsquelle(l.a);if(Q.indexOf(q)<0)Q.push(q)});Q.forEach(function(k){var ls=v.lines.filter(function(l){return bezugsquelle(l.a)===k});if(ls.length){L.push(k+':');ls.forEach(function(l){L.push('- '+nf(l.menge)+' × '+ln(l.a)+' ('+l.a.einheit+')')});L.push('')}});copy(L.join('\n'))},
+  edit:function(d){var a=S.art.get(d.id);if(a)editor(a)},
+  neu:function(){editor(null)},
+  saveart:function(d){saveArtikel(d.id||null)},
+  hint:function(d){try{if(d.v==='hide')localStorage.setItem('hb-hide-'+d.k,'1');else localStorage.removeItem('hb-hide-'+d.k)}catch(e){}render()},
+  pinok:function(){tryPin(($('#pin')||{}).value||'')},
+  close:closeModal
+};
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');
+  if(t&&t.dataset.act==='set')S.lastTap=Date.now();
+  if(t&&t.dataset.act!=='freigeben'&&S.confirmZero){S.confirmZero=false}
+  if(!t){if(e.target.id==='modal')closeModal();return}
+  var f=actions[t.dataset.act];if(f)f(t.dataset,t);
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.classList.contains('ovr')){
+    var id=t.dataset.id,v=num(t.value);S.override[id]=v==null?0:v;
+    var a=S.art.get(id),p=document.getElementById('p-'+id);if(p&&a)p.textContent=eur((a.preis||0)*(v||0));
+    var net=0,brut=0;liste(true).lines.forEach(function(l){var s=(l.a.preis||0)*l.menge;net+=s;brut+=s*(1+(l.a.ust||7)/100)});
+    var sn=document.getElementById('sumnet'),sb=document.getElementById('sumbrut');if(sn)sn.textContent=eur(net);if(sb)sb.textContent=eur(brut);
+  }
+  else if(t.id==='q'){S.q=t.value;var l=document.getElementById('list');if(l)l.innerHTML=(S.tab==='artikel'?listArtikel():listPruefen())}
+  else if(t.id==='fk'){S.artKanal=t.value;var l2=document.getElementById('list');if(l2)l2.innerHTML=listArtikel()}
+  else if(t.id==='fp'){S.onlyProv=t.checked;var l3=document.getElementById('list');if(l3)l3.innerHTML=listArtikel()}
+  else if(t.id==='who'){S.who=t.value;try{localStorage.setItem('hb-who',t.value)}catch(x){}}
+});
+document.addEventListener('focusout',function(){setTimeout(function(){if(S.pending&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()},50)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target&&e.target.id==='pin')tryPin(e.target.value)});
+
+/* ---------- Speicher (Supabase, Zugriff nur mit PIN) ---------- */
+var SB_URL='https://gplfhfsgzgiiloovxhxt.supabase.co',SB_KEY='sb_publishable_PwagJflxVbbEJJjmGmO0hg_2yoF4VP9';
+var PIN='',epoch=0,subs=[],pollTimer=null;
+function rpc(fn,body){
+  return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json()});
+}
+function fail(code){var e=new Error(code);e.code=code;return e}
+function listColl(coll){
+  return rpc('kz_list',{p_pin:PIN,p_coll:coll}).then(function(res){
+    if(!res||!res.ok)throw fail((res&&res.err)||'Fehler');
+    return res.docs;
+  });
+}
+function snapOf(docs){return {docs:docs.map(function(d){return {id:d.id,data:function(){return d.data}}})}}
+function pollOnce(sub){
+  var ep=epoch;
+  return listColl(sub.coll).then(function(docs){
+    if(ep!==epoch)return;
+    docs=sub.prep(docs);
+    var h=JSON.stringify(docs);
+    if(h===sub.hash)return;
+    sub.hash=h;sub.cb(snapOf(docs));
+  }).catch(function(err){
+    if(err&&(err.code==='pin'||err.code==='gesperrt')){PIN='';try{localStorage.removeItem('hb-pin')}catch(x){}S.needPin=true;S.pinMsg=err.code==='gesperrt'?'Zu viele Versuche. Bitte warte 5 Minuten.':'PIN stimmt nicht mehr.';render();return}
+    if(!sub.hash&&sub.err)sub.err(err);
+  });
+}
+function refreshAll(){return Promise.all(subs.map(pollOnce))}
+function writeDoc(coll,id,data,merge){
+  return rpc('kz_set',{p_pin:PIN,p_coll:coll,p_id:id,p_data:data,p_merge:merge}).then(function(res){
+    if(!res||!res.ok)throw fail((res&&res.err)||'Fehler');
+    epoch++;refreshAll();
+  });
+}
+function newId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function docRef(coll,id){
+  return {id:id,
+    set:function(d){return writeDoc(coll,id,d,false)},
+    update:function(d){return writeDoc(coll,id,d,true)}};
+}
+function collRef(coll){
+  var order=null,lim=null;
+  var c={
+    orderBy:function(f,dir){order=[f,dir];return c},
+    limit:function(n){lim=n;return c},
+    doc:function(id){return docRef(coll,id||newId())},
+    onSnapshot:function(cb,err){
+      var sub={coll:coll,cb:cb,err:err,hash:'',prep:function(docs){
+        if(order){var f=order[0],dir=order[1]==='desc'?-1:1;docs=docs.slice().sort(function(a,b){var x=a.data[f]||'',y=b.data[f]||'';return x<y?-dir:x>y?dir:0})}
+        if(lim)docs=docs.slice(0,lim);
+        return docs}};
+      subs.push(sub);return pollOnce(sub);
+    }};
+  return c;
+}
+var DB={collection:collRef,doc:function(p){var a=p.split('/');return docRef(a[0],a[1])}};
+
+function connect(){
+  S.needPin=false;S.pinMsg='';S.db=DB;render();
+  collRef('artikel').onSnapshot(function(snap){
+    var m=new Map();snap.docs.forEach(function(d){if(d.id==='_config'){var cf=d.data();if(cf.kdnr)KUNDENNR=cf.kdnr;return}var v=Object.assign({},d.data());v.id=d.id;if(S.pend[d.id])Object.assign(v,S.pend[d.id].f);m.set(d.id,v)});
+    S.art=m;S.ready=true;softRender();
+  },function(err){S.error='Artikel konnten nicht geladen werden ('+(err.code||'Fehler')+'). Bitte lade die Seite neu.';render()});
+  collRef('bestellungen').orderBy('datum','desc').limit(40).onSnapshot(function(snap){
+    S.best=snap.docs.map(function(d){var v=Object.assign({},d.data());v.id=d.id;return v});softRender();
+  },function(){});
+  if(!pollTimer){
+    pollTimer=setInterval(function(){Object.keys(S.pend).forEach(speichere);if(!document.hidden&&!S.needPin&&!S.busy)refreshAll()},6000);
+    window.addEventListener('beforeunload',function(e){if(offeneSpeicherungen()){e.preventDefault();e.returnValue=''}});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&!S.needPin)refreshAll()});
+    setInterval(renderHead,60000);
+  }
+}
+function tryPin(p){
+  p=String(p||'').trim();if(!p)return;
+  PIN=p;S.pinMsg='Prüfe…';render();
+  listColl('artikel').then(function(){
+    try{localStorage.setItem('hb-pin',p)}catch(x){}
+    connect();
+  }).catch(function(err){
+    PIN='';S.needPin=true;
+    S.pinMsg=err&&err.code==='gesperrt'?'Zu viele Versuche. Bitte warte 5 Minuten.':err&&err.code==='pin'?'Der PIN stimmt nicht.':'Keine Verbindung. Bitte versuche es noch einmal.';
+    render();
+  });
+}
+
+/* ---------- Start ---------- */
+function init(){
+  try{S.who=localStorage.getItem('hb-who')||''}catch(e){}
+  var mt=(location.hash||'').match(/tab=(pruefen|besonders|bestellen|artikel)/);if(mt)S.tab=mt[1];
+  $('#who').value=S.who;
+  var saved='';try{saved=localStorage.getItem('hb-pin')||''}catch(e){}
+  if(saved){PIN=saved;listColl('artikel').then(connect).catch(function(err){PIN='';S.needPin=true;S.pinMsg=err&&err.code==='pin'?'Bitte gib den PIN neu ein.':'';render()});render();}
+  else{S.needPin=true;render()}
+}
+init();
+})();
+</script>
+</body>
+</html>

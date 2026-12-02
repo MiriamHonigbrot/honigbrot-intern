@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schichtplan · Honigbrot intern</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+/* Schichtplan: zwei Ansichten (Heute/Tag und Woche), mit Pfeilen blättern. Daten kommen aus Crewmeister über die Datenbank. */
+:root{
+  --gruen:#2e4c25; --gruen-tief:#22391c; --honig:#cca168; --honig-hell:#f1d090; --rost:#a63d09;
+  --grund:#f7f3ea; --flaeche:#fffdf8; --linie:#e4dccb; --text:#24301f; --leise:#6a6f5f; --kopf-text:#f7f1e1;
+  --ok:#3d7a33; --warte:#b07a1c; --balken:#9db98f;
+  --schrift:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --gruen:#2e4c25; --gruen-tief:#1b2c16; --honig:#d6ae74; --honig-hell:#e9c98a; --rost:#e07a45;
+  --grund:#141811; --flaeche:#1d2319; --linie:#33402c; --text:#ece6d6; --leise:#a9ab9b; --kopf-text:#f7f1e1;
+  --ok:#7fbf6f; --warte:#e0b050; --balken:#5f8a50; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--grund);color:var(--text);font-family:var(--schrift);font-size:16px;line-height:1.4}
+.app{max-width:560px;margin:0 auto;padding-bottom:40px}
+.zurueck{position:sticky;top:0;z-index:20;display:block;background:var(--gruen);color:var(--kopf-text);text-decoration:none;font-weight:600;font-size:15px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+.kopf{background:var(--gruen);color:var(--kopf-text);padding:6px 16px 18px;border-radius:0 0 22px 22px}
+.kopf h1{margin:0;font-size:1.5rem;font-weight:700}
+.kopf p{margin:4px 0 0;color:var(--honig-hell);font-size:.9rem}
+.innen{padding:0 16px}
+.reiter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
+.reiter button{font:inherit;font-weight:700;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text);border-radius:14px;padding:11px;cursor:pointer}
+.reiter button[aria-pressed="true"]{background:var(--gruen);border-color:var(--gruen);color:var(--kopf-text)}
+.blaettern{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:6px 0 12px}
+.blaettern button{font:inherit;font-size:1.5rem;line-height:1;height:48px;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--text);border-radius:14px;cursor:pointer}
+.blaettern .mitte{text-align:center;font-weight:700}
+.blaettern .mitte small{display:block;font-weight:500;color:var(--leise);font-size:.82rem}
+button:focus-visible,a:focus-visible{outline:3px solid var(--honig);outline-offset:2px}
+.heute-knopf{display:block;margin:0 auto 12px;font:inherit;font-weight:700;font-size:.9rem;color:var(--gruen);background:transparent;border:1.5px solid var(--gruen);border-radius:99px;padding:6px 16px;cursor:pointer}
+:root:not([data-theme="light"]) .heute-knopf{color:var(--honig-hell);border-color:var(--honig)}
+.jetzt{background:var(--flaeche);border:1.5px solid var(--ok);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:.95rem}
+.jetzt b{color:var(--ok)}
+.karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+.karte.da{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.karte .zeile1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.karte .name{font-weight:700;font-size:1.05rem}
+.karte .zeit{font-variant-numeric:tabular-nums;font-weight:600}
+.karte .tags{margin-top:2px;font-size:.82rem;color:var(--leise)}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:99px;padding:0 8px;margin-right:6px;font-size:.74rem;font-weight:700}
+.tag.kueche{color:var(--rost)} .tag.service{color:var(--gruen)} .tag.bar{color:var(--warte)} .tag.offen{color:var(--rost)}
+:root:not([data-theme="light"]) .tag.service{color:var(--honig-hell)}
+.spur{position:relative;height:8px;background:var(--linie);border-radius:99px;margin-top:8px;overflow:hidden}
+.spur i{position:absolute;top:0;bottom:0;background:var(--balken);border-radius:99px}
+.achse{display:flex;justify-content:space-between;font-size:.72rem;color:var(--leise);margin:-2px 2px 10px;font-variant-numeric:tabular-nums}
+.tag-block{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.tag-block.heute{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.tag-block button.kopfzeile{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;font:inherit;font-weight:700;text-align:left;background:transparent;border:0;color:var(--text);padding:11px 14px;cursor:pointer}
+.tag-block button.kopfzeile small{font-weight:500;color:var(--leise)}
+.tag-block ul{list-style:none;margin:0;padding:0 14px 10px}
+.tag-block li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:5px 0;border-top:1px solid var(--linie);font-size:.95rem}
+.tag-block li .z{font-variant-numeric:tabular-nums;color:var(--leise)}
+.tag-block li .b{grid-column:1/-1;font-size:.78rem;color:var(--leise)}
+.jetzt.krankbox{border-color:var(--rost)} .jetzt.krankbox b{color:var(--rost)}
+.karte.krank{border-color:var(--rost);border-style:dashed}
+.karte.krank .name,.karte.krank .zeit{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.7}
+.krankmarke{color:var(--rost)} .krankwort{color:var(--rost)}
+.tag-block li.krank span:first-child{text-decoration:line-through;opacity:.75} .tag-block li.krank .krankwort{text-decoration:none;display:inline-block}
+.leer{color:var(--leise);padding:18px 4px;text-align:center}
+.hinweis{background:var(--flaeche);border:1px dashed var(--honig);border-radius:14px;padding:12px 14px;font-size:.88rem;margin-top:12px}
+.stand{font-size:.78rem;color:var(--leise);text-align:center;margin-top:14px}
+.stand button{font:inherit;font-size:.78rem;color:var(--gruen);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 4px}
+:root:not([data-theme="light"]) .stand button{color:var(--honig-hell)}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="zurueck" href="../">‹ Honigbrot intern</a>
+  <header class="kopf"><h1>Schichtplan</h1><p id="untertitel">Wer arbeitet wann</p></header>
+  <main class="innen">
+    <div class="reiter" role="tablist" aria-label="Ansicht">
+      <button type="button" id="r-heute" role="tab" aria-pressed="true">Tag</button>
+      <button type="button" id="r-woche" role="tab" aria-pressed="false">Woche</button>
+    </div>
+    <div class="blaettern">
+      <button type="button" id="zurueckknopf" aria-label="Zurück">‹</button>
+      <div class="mitte" id="mitte"></div>
+      <button type="button" id="vorknopf" aria-label="Weiter">›</button>
+    </div>
+    <button type="button" class="heute-knopf" id="heuteknopf" hidden>Zu heute</button>
+    <div id="inhalt" aria-live="polite"></div>
+    <p class="stand" id="stand"></p>
+  </main>
+</div>
+<script>
+(function(){
+  var SB_URL="https://gplfhfsgzgiiloovxhxt.supabase.co",SB_KEY="sb_publishable_PwagJflxVbbEJJjmGmO0hg_2yoF4VP9";
+  var CACHE="hb-schichten",CACHE_T="hb-schichten-t";
+  var WTAGE=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  var KURZ=["So","Mo","Di","Mi","Do","Fr","Sa"];
+  var MONATE=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  var daten=null,hinweis="";
+  var ansicht=(location.hash==="#woche")?"woche":"tag";
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function ausIso(s){var t=s.split("-");return new Date(+t[0],+t[1]-1,+t[2]);}
+  function plus(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x;}
+  var heute=iso(new Date());
+  var tag=heute;
+  try{var g=sessionStorage.getItem("hb-sp-tag");if(g)tag=g;}catch(e){}
+  function montag(d){var w=(d.getDay()+6)%7;return plus(d,-w);}
+  function kw(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var j=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-j)/864e5+1)/7);}
+  function min(h){var t=h.split(":");return +t[0]*60+ +t[1];}
+  function ende(s){var a=min(s[1]),b=min(s[2]);return b<=a?b+1440:b;}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function tagKlasse(b){b=(b||"").toLowerCase();return b.indexOf("küche")>=0||b.indexOf("kueche")>=0?"kueche":b.indexOf("service")>=0?"service":b.indexOf("bar")>=0?"bar":"";}
+  function tagText(s){return s[3]?'<span class="tag '+tagKlasse(s[3])+'">'+esc(s[3])+'</span>':"";}
+  function tageText(s){return s[0]==="offen"?'<span class="tag offen">noch niemand</span>':"";}
+  function pauseText(s){return s[4]?"Pause "+s[4]+" Min":"";}
+  function schichten(i){return (daten&&daten.tage&&daten.tage[i])||[];}
+  function sichtbarKopf(){
+    document.getElementById("r-heute").setAttribute("aria-pressed",ansicht==="tag");
+    document.getElementById("r-woche").setAttribute("aria-pressed",ansicht==="woche");
+  }
+  function malen(){
+    sichtbarKopf();
+    var d=ausIso(tag),m=document.getElementById("mitte"),h=document.getElementById("inhalt");
+    var istHeute=false;
+    if(ansicht==="tag"){
+      m.innerHTML=esc(WTAGE[d.getDay()])+(tag===heute?" · heute":"")+"<small>"+d.getDate()+". "+MONATE[d.getMonth()]+" "+d.getFullYear()+"</small>";
+      istHeute=tag===heute;
+      h.innerHTML=tagAnsicht(tag);
+    }else{
+      var mo=montag(d),so=plus(mo,6);
+      m.innerHTML="KW "+kw(mo)+"<small>"+mo.getDate()+"."+(mo.getMonth()+1)+". bis "+so.getDate()+"."+(so.getMonth()+1)+"."+so.getFullYear()+"</small>";
+      istHeute=iso(montag(new Date()))===iso(mo);
+      h.innerHTML=wocheAnsicht(mo);
+    }
+    document.getElementById("heuteknopf").hidden=istHeute;
+    var st=document.getElementById("stand");
+    if(daten&&daten.stand){var s=daten.stand;st.innerHTML="Stand "+s.slice(8,10)+"."+s.slice(5,7)+". "+s.slice(11)+" Uhr, aus Crewmeister · <button type=\"button\" id=\"neu\">Aktualisieren</button>"+(hinweis?"<br>"+esc(hinweis):"");}
+    else st.innerHTML=esc(hinweis||"");
+    var nb=document.getElementById("neu");if(nb)nb.onclick=function(){laden(true);};
+  }
+  function tagAnsicht(i){
+    var liste=schichten(i);
+    if(!daten)return '<p class="leer">'+(hinweis&&hinweis.indexOf("geladen")<0&&hinweis.indexOf("aktualisiert")<0?"Noch kein Plan vorhanden.":"Plan wird geladen …")+'</p>';
+    if(!liste.length)return '<p class="leer">'+(i<daten.von||i>daten.bis?"Für diesen Tag liegt noch kein Plan vor.":"An diesem Tag ist niemand eingeplant.")+'</p>';
+    var jetzt="",bereit=[];
+    if(i===heute){var n=new Date(),nm=n.getHours()*60+n.getMinutes();
+      liste.forEach(function(s){var a=min(s[1]),b=ende(s);if(nm>=a&&nm<b&&!s[5])bereit.push(s[0]);});
+      jetzt='<div class="jetzt">'+(bereit.length?'<b>Jetzt im Dienst:</b> '+esc(bereit.join(", ")):'Gerade ist niemand im Dienst.')+'</div>';}
+    var kranke=liste.filter(function(s){return s[5];}).map(function(s){return s[0];});
+    if(kranke.length)jetzt+='<div class="jetzt krankbox"><b>Krank gemeldet:</b> '+esc(kranke.join(", "))+'</div>';
+    var von=Math.min.apply(null,liste.map(function(s){return min(s[1]);})),bis=Math.max.apply(null,liste.map(ende));
+    von=Math.floor(von/60)*60;bis=Math.ceil(bis/60)*60;if(bis-von<480)bis=von+480;
+    var nm2=(new Date()).getHours()*60+(new Date()).getMinutes();
+    var out=jetzt;
+    liste.forEach(function(s){
+      var a=min(s[1]),b=ende(s),k=!!s[5],da=(i===heute&&nm2>=a&&nm2<b&&!k);
+      out+='<div class="karte'+(da?" da":"")+(k?" krank":"")+'"><div class="zeile1"><span class="name">'+esc(s[0])+'</span><span class="zeit">'+esc(s[1])+" – "+esc(s[2])+'</span></div>'+
+        '<div class="tags">'+(k?'<span class="tag krankmarke">krank gemeldet</span>':"")+tagText(s)+tageText(s)+esc(pauseText(s))+(da?'<span class="tag" style="color:var(--ok)">jetzt da</span>':"")+'</div>'+
+        '<div class="spur"><i style="left:'+((a-von)/(bis-von)*100).toFixed(1)+'%;width:'+(((b-a)/(bis-von))*100).toFixed(1)+'%"></i></div></div>';
+    });
+    out+='<div class="achse"><span>'+String(von/60%24).padStart(2,"0")+':00</span><span>'+String(Math.round((von+bis)/120)%24).padStart(2,"0")+':00</span><span>'+String(bis/60%24).padStart(2,"0")+':00</span></div>';
+    return out;
+  }
+  function wocheAnsicht(mo){
+    if(!daten)return '<p class="leer">'+(hinweis&&hinweis.indexOf("geladen")<0&&hinweis.indexOf("aktualisiert")<0?"Noch kein Plan vorhanden.":"Plan wird geladen …")+'</p>';
+    var out="";
+    for(var k=0;k<7;k++){
+      var d=plus(mo,k),i=iso(d),l=schichten(i);
+      var kopf='<button type="button" class="kopfzeile" data-tag="'+i+'"><span>'+KURZ[d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1)+".</span><small>"+(l.length?l.length+(l.length===1?" Schicht":" Schichten"):(i<daten.von||i>daten.bis?"kein Plan":"frei"))+"</small></button>";
+      var li="";
+      l.forEach(function(s){li+="<li"+(s[5]?' class="krank"':"")+"><span>"+esc(s[0])+(s[3]?" · "+esc(s[3]):"")+(s[5]?' · <b class="krankwort">krank</b>':"")+'</span><span class="z">'+esc(s[1])+"–"+esc(s[2])+"</span></li>";});
+      out+='<div class="tag-block'+(i===heute?" heute":"")+'">'+kopf+(li?"<ul>"+li+"</ul>":"")+"</div>";
+    }
+    return out;
+  }
+  function weiter(n){
+    var d=ausIso(tag);
+    tag=iso(ansicht==="tag"?plus(d,n):plus(d,7*n));
+    try{sessionStorage.setItem("hb-sp-tag",tag);}catch(e){}
+    malen();window.scrollTo(0,0);
+  }
+  document.getElementById("zurueckknopf").onclick=function(){weiter(-1);};
+  document.getElementById("vorknopf").onclick=function(){weiter(1);};
+  document.getElementById("heuteknopf").onclick=function(){tag=heute;try{sessionStorage.removeItem("hb-sp-tag");}catch(e){}malen();};
+  document.getElementById("r-heute").onclick=function(){ansicht="tag";history.replaceState(null,"","#tag");malen();};
+  document.getElementById("r-woche").onclick=function(){ansicht="woche";history.replaceState(null,"","#woche");malen();};
+  document.getElementById("inhalt").addEventListener("click",function(e){var b=e.target.closest("[data-tag]");if(b){tag=b.getAttribute("data-tag");ansicht="tag";history.replaceState(null,"","#tag");malen();window.scrollTo(0,0);}});
+  // Pfeiltasten am Rechner
+  document.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")weiter(-1);else if(e.key==="ArrowRight")weiter(1);});
+  // Wischen am Handy
+  var x0=null;document.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});
+  document.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)weiter(dx<0?1:-1);},{passive:true});
+
+  function laden(erzwingen){
+    var pin="";try{pin=localStorage.getItem("hb-pin")||"";}catch(e){}
+    var cache=null;try{cache=JSON.parse(localStorage.getItem(CACHE)||"null");}catch(e){}
+    if(cache&&!daten){daten=cache;}
+    var alt=0;try{alt=+localStorage.getItem(CACHE_T)||0;}catch(e){}
+    var frisch=cache&&(Date.now()-alt<10*60*1000);
+    if(!pin){hinweis=cache?"Ohne PIN: gespeicherter Stand.":"Bitte zuerst auf der Startseite die PIN eingeben.";malen();return;}
+    if(frisch&&!erzwingen){hinweis="";malen();return;}
+    hinweis=erzwingen?"Wird aktualisiert …":"";malen();
+    fetch(SB_URL+"/rest/v1/rpc/kz_list",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_pin:pin,p_coll:"artikel"})})
+      .then(function(r){return r.json();}).then(function(res){
+        if(!res||!res.ok){hinweis=(res&&res.err==="pin")?"Die PIN stimmt nicht mehr. Bitte auf der Startseite neu eingeben.":"Der Plan konnte nicht geladen werden.";malen();return;}
+        var cfg=null;res.docs.forEach(function(x){if(x.id==="_config")cfg=x.data;});
+        if(cfg&&cfg.schichten){daten=cfg.schichten;hinweis="";try{localStorage.setItem(CACHE,JSON.stringify(daten));localStorage.setItem(CACHE_T,String(Date.now()));}catch(e){}}
+        else hinweis="Noch kein Plan in der Datenbank.";
+        malen();
+      }).catch(function(){hinweis=cache?"Kein Netz. Gespeicherter Stand.":"Kein Netz und noch kein gespeicherter Plan.";malen();});
+  }
+  malen();laden(false);
+})();
+</script>
+</body>
+</html>
