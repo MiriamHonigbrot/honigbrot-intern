@@ -1,7 +1,7 @@
 -- Honigbrot intern: Eintragungen (Temperaturen, Reinigung, Unterweisung, Einarbeitung)
 -- HACCP-tauglich: nur Einfügen, nie Ändern oder Löschen, Zeit setzt der Server, Zugriff nur mit PIN.
 --
--- NICHT AUSGEFÜHRT. Läuft in der Supabase-Datenbank "honigbrot-Einkauf" (SQL-Editor) erst mit Miriams OK.
+-- Läuft in der Supabase-Datenbank "honigbrot-Einkauf" (SQL-Editor). Miriam hat das Ausführen am 02.12.2026 freigegeben.
 -- Es werden nur NEUE Objekte angelegt, an kz_docs/kz_config/kz_fail und den Funktionen kz_list/kz_set ändert sich nichts.
 -- Die PIN-Prüfung nutzt dieselbe Funktion kz_check(p_pin) wie die Zählliste (Sperre nach 15 Fehlversuchen in 5 Minuten).
 --
@@ -16,7 +16,7 @@ create table if not exists public.ein_eintrag (
   wer   text        not null,   -- Name der Person, die den Eintrag macht
   daten jsonb       not null default '{}'::jsonb,
   constraint ein_typ_ok check (typ in ('temperatur','abweichung','reinigung','bemerkung','gegenzeichnung',
-                                       'ruhetag','unterweisung','einarbeitung')),
+                                       'ruhetag','unterweisung','einarbeitung','idee')),
   constraint ein_wer_ok check (length(btrim(wer)) between 2 and 60),
   constraint ein_ref_ok check (length(ref) between 1 and 120),
   constraint ein_daten_ok check (pg_column_size(daten) < 4000)
@@ -51,7 +51,7 @@ begin
   c := kz_check(p_pin);
   if c <> 'ok' then return jsonb_build_object('ok', false, 'err', c); end if;
   if p_typ is null or p_typ not in ('temperatur','abweichung','reinigung','bemerkung','gegenzeichnung',
-                                    'ruhetag','unterweisung','einarbeitung') then
+                                    'ruhetag','unterweisung','einarbeitung','idee') then
     return jsonb_build_object('ok', false, 'err', 'typ');
   end if;
   if p_wer is null or length(btrim(p_wer)) < 2 then return jsonb_build_object('ok', false, 'err', 'wer'); end if;

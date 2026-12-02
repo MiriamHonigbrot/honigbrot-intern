@@ -104,6 +104,18 @@ a.zeile.tel::before{content:"☎";color:var(--rost);font-size:1.3rem;flex:none}
 a.zeile.tel::after{content:none}
 a.tel:not([href]){text-decoration-style:dotted;cursor:default}
 
+.foto{display:block;width:100%;max-width:420px;border-radius:12px;margin-top:8px;border:1px solid var(--linie)}
+.idee-form label{display:block;font-weight:700;margin:12px 0 4px}
+.idee-form textarea,.idee-form input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--linie);border-radius:12px;background:var(--flaeche);color:var(--text)}
+.idee-form button{margin-top:14px;font:inherit;font-weight:700;background:var(--gruen);color:var(--kopf-text,#f7f1e1);border:0;border-radius:14px;padding:12px 22px;cursor:pointer}
+.idee-form button[disabled]{opacity:.6}
+#idee-meld{margin:10px 0 0;font-size:.92rem}
+.va-tag{margin:14px 2px 6px;font-weight:700;font-size:.95rem}
+.va-tag.heute{color:var(--ok)}
+.va-karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.va-karte b{display:block}
+.va-karte small{display:block;color:var(--leise);font-size:.84rem;margin-top:2px}
+
 a.zeile::after{content:"›";color:var(--leise);font-size:1.5rem;line-height:1;flex:none}
 a.zeile .stand{margin-left:auto}
 </style>
@@ -132,31 +144,31 @@ a.zeile .stand{margin-left:auto}
       <div class="kacheln">
         <a class="kachel" href="#bestellen">
           <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="8" width="24" height="20" rx="4" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><path d="M11 8V6h12v2M11 15h12M11 21h8" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Bestellen</span><span class="was">Bestand prüfen, CC-Bestellung, Einkaufsliste</span><span class="stand s-ok">läuft</span></a>
+          <span class="name">Bestellen</span><span class="was">Bestand prüfen, CC-Bestellung, Einkaufsliste</span></a>
         <a class="kachel" href="#rezepte">
           <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 6h15a3 3 0 0 1 3 3v19H11a3 3 0 0 1-3-3z" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><path d="M12 12h9M12 17h9M12 22h5" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Rezepte</span><span class="was">Grundrezepte Küche, Veranstaltungen</span><span class="stand s-ok">läuft</span></a>
+          <span class="name">Rezepte</span><span class="was">Grundrezepte Küche, Veranstaltungen</span></a>
         <a class="kachel" href="#ablaeufe">
           <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="9" cy="9" r="3" fill="var(--rost)"/><circle cx="9" cy="17" r="3" fill="var(--rost)"/><circle cx="9" cy="25" r="3" fill="var(--rost)"/><path d="M15 9h13M15 17h13M15 25h9" stroke="var(--gruen)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Abläufe</span><span class="was">Öffnen, Schließen, Kassenschluss, Geräte</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Abläufe</span><span class="was">Geräte reinigen, Bierfass wechseln</span></a>
         <a class="kachel" href="#veranstaltungen">
           <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="8" width="24" height="21" rx="4" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><path d="M5 14h24M11 5v6M23 5v6" stroke="var(--gruen)" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="21" r="3" fill="var(--rost)"/></svg>
-          <span class="name">Veranstaltungen</span><span class="was">Was kommt, wer, wie viele Gäste</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Veranstaltungen</span><span class="was">Was in den nächsten Wochen ansteht</span></a>
         <a class="kachel" href="#hygiene">
           <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 5v15" stroke="var(--gruen)" stroke-width="2.2" stroke-linecap="round"/><path d="M13 7v14a6 6 0 1 0 8 0V7a4 4 0 0 0-8 0z" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><circle cx="17" cy="25" r="3" fill="var(--rost)"/></svg>
-          <span class="name">Hygiene &amp; Temperaturen</span><span class="was">Kühlung, Reinigung, Wareneingang</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Hygiene &amp; Temperaturen</span><span class="was">Temperaturen und Reinigung abhaken</span></a>
         <a class="kachel" href="#schichtplan">
           <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><path d="M17 10v7l5 3" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Schichtplan</span><span class="was">Heute und die ganze Woche, aus Crewmeister</span><span class="stand s-um">neu</span></a>
+          <span class="name">Schichtplan</span><span class="was">Heute und die ganze Woche</span></a>
         <a class="kachel" href="#einarbeitung">
           <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="5" width="20" height="25" rx="3" fill="none" stroke="var(--gruen)" stroke-width="2.2"/><path d="M12 5v-1h10v1" stroke="var(--gruen)" stroke-width="2.2"/><path d="M11 13l2 2 4-4M11 22l2 2 4-4" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 14h3M20 23h3" stroke="var(--gruen)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Einarbeitung &amp; Belehrungen</span><span class="was">Onboarding, Checkliste, Pflichtbelehrungen</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Einarbeitung &amp; Belehrungen</span><span class="was">Onboarding, Checkliste, Pflichtbelehrungen</span></a>
         <a class="kachel" href="#wissen">
           <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 22a8 8 0 1 1 8 0v3h-8z" fill="none" stroke="var(--gruen)" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 29h6" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Gut zu wissen</span><span class="was">Codes, Ansprechpartner, Lieferanten</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Gut zu wissen</span><span class="was">Wer ist wofür da, Bestellrhythmus, Regeln</span></a>
         <a class="kachel" href="#ideen">
           <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 9a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H14l-6 5v-5H9a3 3 0 0 1-3-3z" fill="none" stroke="var(--gruen)" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 13h10M12 17h6" stroke="var(--rost)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span class="name">Ideen</span><span class="was">Verbesserungen vorschlagen</span><span class="stand s-neu">neu</span></a>
+          <span class="name">Ideen</span><span class="was">Verbesserungen vorschlagen</span></a>
       </div>
     </section>
     <p class="fuss">Eine Adresse, eine PIN, ein Symbol auf dem Kassenhandy.</p>
@@ -168,16 +180,16 @@ a.zeile .stand{margin-left:auto}
   <header class="kopf" style="background:var(--rost)"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Notfall – was tun?</h1><p class="unter" style="color:#fff">Höchstens fünf Schritte, dann Hilfe holen</p></div></header>
   <main class="innen">
     <div class="liste">
-      <a class="zeile" href="#erstehilfe"><span class="t">Verletzung, Erste Hilfe<small>Verbandskästen, Schnitt, Verbrennung, bewusstlos</small></span><span class="stand s-um">Entwurf</span></a>
-      <a class="zeile" href="#feuer"><span class="t">Feuer, Rauch<small>Verhalten im Brandfall, Ausgänge, Feuerlöscher</small></span><span class="stand s-um">Entwurf</span></a>
-      <a class="zeile" href="#allergie"><span class="t">Allergie-Reaktion<small>Warnzeichen, 112, Adrenalin-Pen</small></span><span class="stand s-um">Entwurf</span></a>
-      <a class="zeile" href="#strom"><span class="t">Strom weg, Sicherung raus<small>Hauptkasten bei der Essensausgabe, zweiter im Keller</small></span><span class="stand s-ok">fertig</span></a>
-      <a class="zeile" href="#kasse"><span class="t">Kasse oder Kartengerät geht nicht<small>Controller, Cloud-Fehler, Adyen</small></span><span class="stand s-ok">fertig</span></a>
-      <a class="zeile" href="#internet"><span class="t">Internet weg<small>Access Points, Router im Keller</small></span><span class="stand s-ok">fertig</span></a>
-      <a class="zeile" href="#wasser"><span class="t">Wasser abstellen<small>Haupthahn, Unterhähne</small></span><span class="stand s-um">Orte prüfen</span></a>
-      <a class="zeile" href="#toilette"><span class="t">Toilette verstopft<small>Deckel zu, Bad sperren, anrufen</small></span><span class="stand s-ok">fertig</span></a>
-      <a class="zeile" href="#hebeanlage"><span class="t">Hebeanlage piept oder läuft aus<small>Wasser stoppen, neu starten</small></span><span class="stand s-ok">fertig</span></a>
-      <a class="zeile" href="#nummern"><span class="t">Wichtige Nummern<small>112, Miriam, Fiona, Philipp, Gastronovi</small></span><span class="stand s-neu">kommen</span></a>
+      <a class="zeile" href="#erstehilfe"><span class="t">Verletzung, Erste Hilfe<small>Verbandskästen, Schnitt, Verbrennung, bewusstlos</small></span></a>
+      <a class="zeile" href="#feuer"><span class="t">Feuer, Rauch<small>Verhalten im Brandfall, Ausgänge, Feuerlöscher</small></span></a>
+      <a class="zeile" href="#allergie"><span class="t">Allergie-Reaktion<small>Warnzeichen, 112, Adrenalin-Pen</small></span></a>
+      <a class="zeile" href="#strom"><span class="t">Strom weg, Sicherung raus<small>Hauptkasten bei der Essensausgabe, zweiter im Keller</small></span></a>
+      <a class="zeile" href="#kasse"><span class="t">Kasse oder Kartengerät geht nicht<small>Controller, Cloud-Fehler, Adyen</small></span></a>
+      <a class="zeile" href="#internet"><span class="t">Internet weg<small>Access Points, Router im Keller</small></span></a>
+      <a class="zeile" href="#wasser"><span class="t">Wasser abstellen<small>Haupthahn, Unterhähne</small></span></a>
+      <a class="zeile" href="#toilette"><span class="t">Toilette verstopft<small>Deckel zu, Bad sperren, anrufen</small></span></a>
+      <a class="zeile" href="#hebeanlage"><span class="t">Hebeanlage piept oder läuft aus<small>Wasser stoppen, neu starten</small></span></a>
+      <a class="zeile" href="#nummern"><span class="t">Wichtige Nummern<small>112, Miriam, Fiona, Philipp, Gastronovi</small></span></a>
     </div>
     <p class="hinweis">Jeder Notfall hat höchstens fünf Schritte. „Vorschlag“ und „prüfen“ sind meine Ergänzungen oder offene Punkte und fliegen raus, sobald ihr sie bestätigt habt.</p>
   </main>
@@ -329,12 +341,11 @@ a.zeile .stand{margin-left:auto}
   <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Bestellen</h1><p class="unter">Bestand prüfen und bestellen</p></div></header>
   <main class="innen">
     <div class="liste">
-      <a class="zeile" href="bestellen/#tab=pruefen"><span class="t">Bestand prüfen<small>Genug, Knapp, Leer · Montag bis 10 Uhr</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="bestellen/#tab=bestellen"><span class="t">CC-Bestellung<small>Vorschlag aus Knapp und Leer, Bestellschluss Mo 15 Uhr</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="bestellen/#tab=bestellen"><span class="t">Einkaufsliste<small>Supermarkt und andere Lieferanten</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="bestellen/#tab=besonders"><span class="t">Besonderes<small>Einmal- und Veranstaltungsartikel dazubestellen</small></span><span class="stand s-ok">läuft</span></a>
+      <a class="zeile" href="bestellen/#tab=pruefen"><span class="t">Bestand prüfen<small>Genug, Knapp, Leer · Montag bis 10 Uhr</small></span></a>
+      <a class="zeile" href="bestellen/#tab=bestellen"><span class="t">CC-Bestellung<small>Vorschlag aus Knapp und Leer, Bestellschluss Mo 15 Uhr</small></span></a>
+      <a class="zeile" href="bestellen/#tab=bestellen"><span class="t">Einkaufsliste<small>Supermarkt und andere Lieferanten</small></span></a>
+      <a class="zeile" href="bestellen/#tab=besonders"><span class="t">Besonderes<small>Einmal- und Veranstaltungsartikel dazubestellen</small></span></a>
     </div>
-    <p class="hinweis">Alles in einer App: ein Tipp öffnet die Funktion, oben links geht es zurück zur Startseite. Die PIN gilt für alles.</p>
   </main>
 </section>
 
@@ -356,7 +367,6 @@ a.zeile .stand{margin-left:auto}
       </ul>
     </div>
     <p class="hinweis">Später kommt hier der Flucht- und Rettungsplan als Grafik dazu, sobald er fertig ist. Ansprechpartner Brandschutz: <b style="color:inherit"><a class="tel" data-kontakt="philipp">Philipp</a></b>.</p>
-    <p class="quelle">Quelle: Brandschutzkonzept vom 13.01.2026 (Ausgänge, Löscherart, Feuerwehrzugang), Entwurf Fluchtwegsplan Juni 2026, Brandschutzaushang nach DIN 14096.</p>
   </main>
 </section>
 
@@ -385,16 +395,12 @@ a.zeile .stand{margin-left:auto}
   <main class="innen">
     <section class="abschnitt"><h2>Einarbeitung</h2>
     <div class="liste">
-      <div class="zeile"><span class="t">Willkommen im Honigbrot<small>Onboarding-Handbuch: Team, Erscheinungsbild, Service, Theke, Küche · als Stichpunkte</small></span><span class="stand s-um">wird gekürzt</span></div>
-      <a class="zeile" href="einarbeitung/#e"><span class="stand s-um">Probe</span></a>
+      <a class="zeile" href="einarbeitung/#e"></a>
     </div></section>
     <section class="abschnitt"><h2>Pflichtbelehrungen</h2>
     <div class="liste">
-      <a class="zeile" href="einarbeitung/#u"><span class="stand s-um">Probe</span></a>
-      <div class="zeile"><span class="t">Infektionsschutz (§ 43 IfSG)<small>Folgebelehrung durch uns, Erstbelehrung vom Gesundheitsamt</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Lebensmittelhygiene<small>Hygieneschulung nach LMHV, Allergene</small></span><span class="stand s-neu">kommt</span></div>
+      <a class="zeile" href="einarbeitung/#u"></a>
     </div></section>
-    <p class="hinweis">Jede Person sieht, was sie schon erledigt hat und was als Nächstes fällig ist. Bestätigungen werden mit Datum gespeichert und lassen sich nicht ändern. Bescheinigungen wie die Erstbelehrung bleiben in der Personalakte, nicht in der App.</p>
   </main>
 </section>
 
@@ -403,53 +409,88 @@ a.zeile .stand{margin-left:auto}
   <main class="innen">
     <section class="abschnitt"><h2>Küche</h2>
     <div class="liste">
-      <a class="zeile" href="rezepte/?bereich=betrieb"><span class="t">Grundrezepte täglicher Betrieb<small>Aus dem Küchen-Rezeptordner</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="rezepte/?bereich=va"><span class="t">Rezepte für Veranstaltungen<small>Mit Mengen je Gästezahl</small></span><span class="stand s-ok">läuft</span></a>
-      <div class="zeile"><span class="t">Anrichte-Karten<small>Schinken Schickeria, Oh la la, Loreleis Lust …</small></span><span class="stand s-spaeter">später</span></div>
+      <a class="zeile" href="rezepte/?bereich=betrieb"><span class="t">Grundrezepte täglicher Betrieb<small>Aus dem Küchen-Rezeptordner</small></span></a>
+      <a class="zeile" href="rezepte/?bereich=va"><span class="t">Rezepte für Veranstaltungen<small>Mit Mengen je Gästezahl</small></span></a>
     </div></section>
     <section class="abschnitt"><h2>Bar</h2>
     <div class="liste">
-      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Kaffee und Heißgetränke<small>19 Getränke: Espresso bis Matcha, Heiße Schokolade, Eiskaffee</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Alkoholfreie Drinks und Aperitifs<small>8 Rezepte: Birnen Pflaumen Sparkle, Aperol Spritz, Wildberry Lillet …</small></span><span class="stand s-ok">läuft</span></a>
-      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Cocktails und Longdrinks<small>10 Rezepte: Negroni, Mojito, Gin Basil Smash … mit cl, Glas, Garnitur</small></span><span class="stand s-ok">läuft</span></a>
+      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Kaffee und Heißgetränke<small>19 Getränke: Espresso bis Matcha, Heiße Schokolade, Eiskaffee</small></span></a>
+      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Alkoholfreie Drinks und Aperitifs<small>8 Rezepte: Birnen Pflaumen Sparkle, Aperol Spritz, Wildberry Lillet …</small></span></a>
+      <a class="zeile" href="rezepte/?bereich=bar"><span class="t">Cocktails und Longdrinks<small>10 Rezepte: Negroni, Mojito, Gin Basil Smash … mit cl, Glas, Garnitur</small></span></a>
     </div></section>
-    <p class="hinweis">Suche und Kategorien im Rezeptordner. Bar: Stand der Rezeptkarten vom 01.10.2026 und der Getränkeliste.</p>
   </main>
 </section>
 
 <section class="seite" id="v-ablaeufe" hidden>
-  <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Abläufe</h1><p class="unter">Kurz: Stichpunkte und eine Grafik je Ablauf</p></div></header>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Abläufe</h1><p class="unter">Kurz: Stichpunkte je Ablauf</p></div></header>
   <main class="innen">
-    <section class="abschnitt"><h2>Öffnen und Schließen</h2>
-    <div class="liste">
-      <div class="zeile"><span class="t">Morgens öffnen<small>inkl. Kassenzählung</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Schließprotokoll Café<small>Fionas Fassung vom 01.12. ist nicht aktuell, neue Fassung folgt</small></span><span class="stand s-um">wartet</span></div>
-      <div class="zeile"><span class="t">Schließprotokoll Küche<small>Übergabe · Schließen · Rundgang · Stand wird geprüft</small></span><span class="stand s-um">wartet</span></div>
-      <div class="zeile"><span class="t">Einkauf aus der Kasse buchen<small>Welche Vorlage wofür</small></span><span class="stand s-neu">kommt</span></div>
-    </div></section>
     <section class="abschnitt"><h2>Geräte</h2>
     <div class="liste">
-      <div class="zeile"><span class="t">Siebträgermaschine reinigen<small>10 Schritte mit Fotos</small></span><span class="stand s-um">von Fiona</span></div>
-      <div class="zeile"><span class="t">Spülmaschine Winterhalter reinigen<small>9 Schritte mit Fotos</small></span><span class="stand s-um">von Fiona</span></div>
-      <div class="zeile"><span class="t">Fass wechseln<small>Zapfkopf, Fitting reinigen</small></span><span class="stand s-um">aus WhatsApp</span></div>
-      <div class="zeile"><span class="t">Spülmaschine Bar<small>Rotor einstecken</small></span><span class="stand s-um">aus WhatsApp</span></div>
+      <a class="zeile" href="#siebtraeger"><span class="t">Siebträgermaschine reinigen<small>10 Schritte</small></span></a>
+      <a class="zeile" href="#winterhalter"><span class="t">Spülmaschine Winterhalter reinigen<small>9 Schritte</small></span></a>
+      <a class="zeile" href="#bierfass"><span class="t">Bierfass wechseln<small>Zapfkopf, Fitting abwischen</small></span></a>
     </div></section>
-    <section class="abschnitt"><h2>Müll</h2>
-    <div class="liste">
-      <div class="zeile"><span class="t">Müll rausstellen: welche Tonne wann<small>Abfuhrtage, wer stellt raus, bis wann</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Müll und Bioabfall<small>Müllhaus, Abräumstation</small></span><span class="stand s-um">aus WhatsApp</span></div>
-    </div></section>
-    <p class="hinweis">„Von Fiona“: Die Listen liegen vor und werden auf Stichpunkte gekürzt, mit den Fotos zu den Schritten. Die Schließprotokolle ersetzen die lange Kassenschluss-Anleitung, sobald die aktuelle Fassung da ist. „Aus WhatsApp“ steht schon in der Gruppe Arbeitsabläufe.</p>
+  </main>
+</section>
+
+<section class="seite" id="v-siebtraeger" hidden>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#ablaeufe">‹ Abläufe</a><h1>Siebträgermaschine reinigen</h1><p class="unter">Reinigungsroutine, 10 Schritte</p></div></header>
+  <main class="innen">
+      <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Siebe entfernen</b><small>Mit einem kleinen Löffel aus den Siebträgern heben.</small></span></li>
+      <li><span class="nr">2</span><span><b>Einweichen</b><small>Silbernen Bareimer mit lauwarmem Wasser füllen, eine kleine Löffelspitze Caviza-Reiniger dazu. Siebträger und Siebe hineinlegen, Eimer beiseitestellen.</small><img class="foto" src="bilder/siebtraeger.jpg" alt="" loading="lazy"></span></li>
+      <li><span class="nr">3</span><span><b>Erste Brühgruppe spülen</b><small>Das schwarze Reinigungstool mit Gummiaufsatz (sieht aus wie eine Blüte) in die Brühgruppe hängen. Knopf „P“ drücken, das Wasser läuft dauerhaft. Tool nach links und rechts drehen, bis das Wasser klar wird (zuerst bräunlich, das ist alter Kaffeesatz).</small></span></li>
+      <li><span class="nr">4</span><span><b>Zweite Brühgruppe spülen</b><small>Genauso.</small></span></li>
+      <li><span class="nr">5</span><span><b>Reiniger ins Blindsieb</b><small>Siebträger mit eingesetztem blinden Sieb nehmen, eine kleine Löffelspitze Caviza hineingeben. Lieber zu wenig als zu viel.</small><img class="foto" src="bilder/blindsieb.jpg" alt="" loading="lazy"></span></li>
+      <li><span class="nr">6</span><span><b>Reinigungsprogramm mit Reiniger</b><small>Siebträger mit Blindsieb in die erste Brühgruppe einrasten. Gleichzeitig Knopf „P“ und den Knopf mit den zwei vollen Tassen drücken. Weißes Licht blinkt: Das Programm läuft. Hört das Blinken auf, ist die Runde fertig. Siebträger raus, Reste abspülen, ein paar Sekunden heißes Wasser durch die Brühgruppe (P). Dann Blindsieb wieder einsetzen und das Programm noch einmal starten, diesmal OHNE Reiniger.</small></span></li>
+      <li><span class="nr">7</span><span><b>Zweite Brühgruppe</b><small>Genauso mit der zweiten Brühgruppe.</small></span></li>
+      <li><span class="nr">8</span><span><b>Teile spülen</b><small>Gitter und den Einsatz darunter abnehmen und von Hand spülen. Die beiden Milchdrüsen der Dampflanze abschrauben und in der Spüle mitspülen. Milchkännchen im Waschbecken vorspülen, in der Spülmaschine nachspülen.</small></span></li>
+      <li><span class="nr">9</span><span><b>Ausschalten</b><small>Silbernen Drehregler nach links drehen, bis der Strich auf „0“ steht.</small></span></li>
+      <li><span class="nr">10</span><span><b>Abschluss</b><small>Maschine komplett mit Glasreiniger besprühen und mit trockenem Lappen schlierenfrei wischen. Drüsen der Dampflanze wieder anschrauben, Einsatz und Gitter einlegen, Siebträger und Siebe aus dem Eimer abspülen und einsetzen. Saubere Lappen für die Frühschicht bereitlegen. Kaffeemühle mit Bohnen auffüllen. Fertig.</small></span></li>
+      </ol>
+  </main>
+</section>
+
+<section class="seite" id="v-winterhalter" hidden>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#ablaeufe">‹ Abläufe</a><h1>Spülmaschine Winterhalter</h1><p class="unter">Reinigungsroutine, 9 Schritte</p></div></header>
+  <main class="innen">
+      <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Alles gespült?</b><small>Ist alles Geschirr und Küchenequipment gespült?</small></span></li>
+      <li><span class="nr">2</span><span><b>Auffangsieb</b><small>Das große Auffangsieb entnehmen, Lebensmittelreste entfernen und von Hand vorreinigen. Alle Lebensmittelreste im Spülbeckensieb auffangen!</small></span></li>
+      <li><span class="nr">3</span><span><b>Einzelteile</b><small>Alle weiteren Einzelteile entnehmen, die von Hand vorgespült werden müssen.</small></span></li>
+      <li><span class="nr">4</span><span><b>Weißen Korb einlegen</b><small>Den weißen Korb in die Maschine legen und alle gesäuberten Einzelteile hineinlegen. Die blauen Propeller müssen oben und unten eingesteckt sein, damit sich das Wasser richtig verteilt.</small></span></li>
+      <li><span class="nr">5</span><span><b>Reinigungsmodus</b><small>Auf dem Touch-Display das AUS-Symbol drücken. Zwei Bilder erscheinen: Nimm das mit dem Wasserbecken und EINEM Pfeil mit der Spitze nach unten (Wasser wird abgepumpt). Das ist der Reinigungsmodus, danach schaltet sich die Maschine automatisch ab.</small></span></li>
+      <li><span class="nr">6</span><span><b>Haube kurz öffnen</b><small>Das Display fragt nach Schritt 2 und 3. Die Haube einen Spalt öffnen und sofort wieder schließen. Die Maschine „denkt“, du hast es erledigt, und setzt den Reinigungsgang fort.</small></span></li>
+      <li><span class="nr">7</span><span><b>Warten</b><small>Nach etwa 10 Minuten ist die Maschine sauber und ausgeschaltet. Die Haube öffnen, damit sie über Nacht von innen trocknet.</small></span></li>
+      <li><span class="nr">8</span><span><b>Kontrolle</b><small>Innenraum auf Sauberkeit prüfen, wenn nötig mit einem Lappen nachwischen.</small></span></li>
+      <li><span class="nr">9</span><span><b>Einsetzen</b><small>Alle Einzelteile einlegen, die Haube offen lassen. Fertig.</small></span></li>
+      </ol>
+  </main>
+</section>
+
+<section class="seite" id="v-bierfass" hidden>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#ablaeufe">‹ Abläufe</a><h1>Bierfass wechseln</h1><p class="unter">So geht’s</p></div></header>
+  <main class="innen">
+    <p class="hinweis" style="margin:0 0 12px"><b>Wichtig:</b> Das Fitting (der Anschluss oben am Fass) wird bei JEDEM Wechsel sauber gemacht (Schritt 5).</p>
+      <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Zapfhahn zu</b><small></small></span></li>
+      <li><span class="nr">2</span><span><b>Zapfkopf abnehmen</b><small>Hebel am Zapfkopf hoch (= aus), dann den Zapfkopf gegen den Uhrzeigersinn abdrehen.</small></span></li>
+      <li><span class="nr">3</span><span><b>Zapfkopf abspülen</b><small>Unter klarem Wasser abspülen, vor allem unten. Kurz schauen, ob die Dichtung heil ist. Den Zapfkopf nie auf den Boden legen.</small></span></li>
+      <li><span class="nr">4</span><span><b>Neues Fass vorbereiten</b><small>Aus der Kühlung nehmen, es muss kalt sein. Kappe bzw. Plombe ganz abnehmen.</small></span></li>
+      <li><span class="nr">5</span><span><b>Fitting abwischen</b><small>Den Anschluss oben am Fass bei JEDEM Wechsel mit einem sauberen, feuchten Tuch abwischen. Dort sitzen Staub und Schmutz aus Lager und Transport, die sonst direkt ins Bier gehen.</small></span></li>
+      <li><span class="nr">6</span><span><b>Zapfkopf aufsetzen</b><small>Im Uhrzeigersinn festdrehen, Hebel runter (= an).</small></span></li>
+      <li><span class="nr">7</span><span><b>Erstes Bier laufen lassen</b><small>Am Zapfhahn laufen lassen, bis das Bier ohne Luft und Schaumstöße kommt.</small></span></li>
+      <li><span class="nr">8</span><span><b>Leeres Fass</b><small>Ins Leergut stellen.</small></span></li>
+      <li><span class="nr">9</span><span><b>Bescheid geben</b><small>Ist das letzte volle Fass dieser Sorte angebrochen, bitte Bescheid geben, damit nachbestellt wird.</small></span></li>
+      </ol>
   </main>
 </section>
 
 <section class="seite" id="v-veranstaltungen" hidden>
-  <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Veranstaltungen</h1><p class="unter">Automatisch aus dem Kalender „Honigbrot Veranstaltungen“</p></div></header>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Veranstaltungen</h1><p class="unter">Was in den nächsten Wochen ansteht</p></div></header>
   <main class="innen">
-    <div class="liste">
-      <div class="zeile"><span class="t">Datum · Anlass · Gäste<small>Raum, exklusiv ja/nein, Café-Öffnungszeit, Ansprechpartner</small></span><span class="stand s-neu">Aufbau</span></div>
-    </div>
-    <p class="hinweis">Ohne Preise und ohne Kundendaten, nur was das Team für die Schicht wissen muss. Genau wie die Montagsnachricht in der Gruppe „Veranstaltungen“.</p>
+    <div id="va-liste"><p class="leer" style="color:var(--leise);text-align:center;padding:18px 4px">Wird geladen …</p></div>
+    <p class="stand-va" id="va-stand" style="font-size:.78rem;color:var(--leise);text-align:center"></p>
   </main>
 </section>
 
@@ -458,21 +499,17 @@ a.zeile .stand{margin-left:auto}
   <main class="innen">
     <section class="abschnitt"><h2>Temperaturen</h2>
     <div class="liste">
-      <a class="zeile" href="hygiene/#t/kueche"><span class="stand s-um">Probe</span></a>
-      <a class="zeile" href="hygiene/#t/bar"><span class="stand s-um">Probe</span></a>
-      <a class="zeile" href="hygiene/#t/kueche"><span class="stand s-um">Probe</span></a>
+      <a class="zeile" href="hygiene/#t/kueche"></a>
+      <a class="zeile" href="hygiene/#t/bar"></a>
+      <a class="zeile" href="hygiene/#t/kueche"></a>
     </div></section>
     <section class="abschnitt"><h2>Reinigung</h2>
     <div class="liste">
-      <a class="zeile" href="hygiene/#r/kueche"><span class="stand s-um">Probe</span></a>
-      <a class="zeile" href="hygiene/#r/bar"><span class="stand s-um">Probe</span></a>
-      <a class="zeile" href="hygiene/#r/gastraum"><span class="stand s-um">Probe</span></a>
-      <a class="zeile" href="hygiene/#woche"><span class="stand s-um">Probe</span></a>
+      <a class="zeile" href="hygiene/#r/kueche"></a>
+      <a class="zeile" href="hygiene/#r/bar"></a>
+      <a class="zeile" href="hygiene/#r/gastraum"></a>
+      <a class="zeile" href="hygiene/#woche"></a>
     </div></section>
-    <div class="liste">
-      <div class="zeile"><span class="t">Wareneingang prüfen<small>Temperatur, Haltbarkeit, Verpackung</small></span><span class="stand s-neu">kommt</span></div>
-    </div>
-    <p class="hinweis"><b>So wird es gebaut:</b> Wer abhakt, ist angemeldet, das Kürzel kommt automatisch. Datum und Uhrzeit setzt der Server, ein Eintrag lässt sich nachträglich nicht ändern, nur ergänzen. Fehlende Tage fallen sichtbar auf. Fiona zeichnet wöchentlich gegen. <b>Bis das läuft, bleibt die Papierliste gültig.</b></p>
   </main>
 </section>
 
@@ -480,10 +517,9 @@ a.zeile .stand{margin-left:auto}
   <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Schichtplan</h1><p class="unter">Wer arbeitet heute und diese Woche</p></div></header>
   <main class="innen">
     <div class="liste">
-      <a class="zeile" href="schichtplan/#tag"><span class="t">Heute und Tag<small>Wer ist wann da, jetzt im Dienst, mit Pfeilen Tag für Tag blättern</small></span><span class="stand s-ok">neu</span></a>
-      <a class="zeile" href="schichtplan/#woche"><span class="t">Ganze Woche<small>Alle Schichten von Montag bis Sonntag, mit Pfeilen Woche für Woche blättern</small></span><span class="stand s-ok">neu</span></a>
+      <a class="zeile" href="schichtplan/#tag"><span class="t">Heute und Tag<small>Wer ist wann da, jetzt im Dienst, mit Pfeilen Tag für Tag blättern</small></span></a>
+      <a class="zeile" href="schichtplan/#woche"><span class="t">Ganze Woche<small>Alle Schichten von Montag bis Sonntag, mit Pfeilen Woche für Woche blättern</small></span></a>
     </div>
-    <p class="hinweis">Der Plan kommt aus Crewmeister und wird täglich gespiegelt. Zu sehen sind nur Vorname, Zeiten und Bereich, keine Löhne.</p>
   </main>
 </section>
 
@@ -491,22 +527,53 @@ a.zeile .stand{margin-left:auto}
   <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Gut zu wissen</h1><p class="unter">Was man sonst im Chat suchen muss</p></div></header>
   <main class="innen">
     <div class="liste">
-      <div class="zeile"><span class="t">Codes<small>Müllhaus-Schloss, WLAN</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Wer ist wofür da?<small>Miriam, Fiona, Küche, Bar, Brandschutz (Philipp)</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Lieferanten und Liefertage<small>CC Di und Do, Getränke, Kuchen</small></span><span class="stand s-neu">kommt</span></div>
-      <div class="zeile"><span class="t">Regeln im Haus<small>Barschichten Fr und Sa höchstens bis 1:00 Uhr (behördliche Auflage), Reservierungen prüfen, Sitzkissen</small></span><span class="stand s-um">aus WhatsApp</span></div>
+      <a class="zeile" href="#nummern"><span class="t">Wer ist wofür da?<small>Miriam, Fiona, Philipp, Gastronovi: mit Anruf-Knopf</small></span></a>
+      <a class="zeile" href="#rhythmus"><span class="t">Bestellen: wann was?<small>Montag Bestand prüfen, Bestellschluss, Bar</small></span></a>
+      <a class="zeile" href="#regeln"><span class="t">Regeln im Haus<small>Barschichten am Wochenende</small></span></a>
     </div>
+  </main>
+</section>
+
+<section class="seite" id="v-rhythmus" hidden>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#wissen">‹ Gut zu wissen</a><h1>Bestellen: wann was?</h1><p class="unter">Der Wochenrhythmus</p></div></header>
+  <main class="innen">
+    <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Montag bis 10 Uhr: Bestand prüfen</b><small>In „Bestellen“ pro Artikel Genug, Knapp oder Leer. Bereiche Küche, Backen und Bar.</small></span></li>
+      <li><span class="nr">2</span><span><b>Montag 15 Uhr: Bestellschluss CC</b><small>Aus Knapp und Leer entsteht der Bestellvorschlag für Chefs Culinar.</small></span></li>
+      <li><span class="nr">3</span><span><b>Bar: Montag früh prüfen</b><small>Spätestens Montag früh prüft die Barschicht alle Bar-Artikel in der App. Fehlendes wie bisher in „Besorgungen“ schreiben und gern zusätzlich in der App melden.</small></span></li>
+      <li><span class="nr">4</span><span><b>Außerhalb der Routine: Besonderes</b><small>Alles für ein Event, Saisonware oder Sachen aus dem Supermarkt kommt in „Besonderes“.</small></span></li>
+    </ol>
+    <div class="liste" style="margin-top:12px"><a class="zeile" href="#bestellen"><span class="t">Zu „Bestellen“</span></a></div>
+  </main>
+</section>
+
+<section class="seite" id="v-regeln" hidden>
+  <header class="kopf"><div class="innen"><a class="zurueck" href="#wissen">‹ Gut zu wissen</a><h1>Regeln im Haus</h1><p class="unter">Was für alle gilt</p></div></header>
+  <main class="innen">
+    <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Barschichten Freitag und Samstag</b><small>Höchstens bis 1:00 Uhr. Das ist eine behördliche Auflage.</small></span></li>
+    </ol>
   </main>
 </section>
 
 <section class="seite" id="v-ideen" hidden>
   <header class="kopf"><div class="innen"><a class="zurueck" href="#start">‹ Start</a><h1>Ideen</h1><p class="unter">Was können wir besser machen?</p></div></header>
-  <main class="innen"><p class="hinweis">Ein Feld für Vorschläge, auf Wunsch ohne Namen. Miriam und Fiona sehen alle Einträge.</p></main>
+  <main class="innen">
+    <form id="idee-form" class="idee-form">
+      <label for="idee-text">Dein Vorschlag</label>
+      <textarea id="idee-text" rows="5" maxlength="1500" placeholder="Was läuft nicht rund? Was wäre besser?"></textarea>
+      <label for="idee-name">Name (kann leer bleiben)</label>
+      <input id="idee-name" maxlength="40" placeholder="Auf Wunsch ohne Namen" autocomplete="off">
+      <button type="submit" id="idee-senden">Abschicken</button>
+      <p id="idee-meld" role="status" aria-live="polite"></p>
+    </form>
+    <p class="hinweis">Dein Vorschlag geht an Miriam und Fiona.</p>
+  </main>
 </section>
 </div>
 <script>
 (function(){
-  var ansichten=["start", "notfall", "erstehilfe", "allergie", "strom", "internet", "kasse", "wasser", "toilette", "hebeanlage", "nummern", "bestellen", "feuer", "unterweisung", "einarbeitung", "rezepte", "ablaeufe", "veranstaltungen", "hygiene", "schichtplan", "wissen", "ideen"];
+  var ansichten=["start", "notfall", "erstehilfe", "allergie", "strom", "internet", "kasse", "wasser", "toilette", "hebeanlage", "nummern", "bestellen", "feuer", "unterweisung", "einarbeitung", "rezepte", "ablaeufe", "siebtraeger", "winterhalter", "bierfass", "veranstaltungen", "hygiene", "schichtplan", "wissen", "rhythmus", "regeln", "ideen"];
   function zeige(){
     var h=(location.hash||"").replace("#","");
     if(ansichten.indexOf(h)<0) h="start";
@@ -536,6 +603,49 @@ a.zeile .stand{margin-left:auto}
   // Nummern frisch aus der Datenbank holen (Dokument "_config" der Sammlung "artikel", Feld "kontakte" = {name:{name,nummer}}; die Bestell-App ignoriert das Feld) und für unterwegs
   // ohne Netz im Gerät merken. Nur lesen. Falsche PIN oder kein Netz: still alten Stand behalten.
   var SB_URL="https://gplfhfsgzgiiloovxhxt.supabase.co",SB_KEY="sb_publishable_PwagJflxVbbEJJjmGmO0hg_2yoF4VP9";
+
+  // Veranstaltungen und Heute-Kasten: Feld "veranstaltungen" in _config (kommt aus dem Kalender, vom Abgleich geschrieben)
+  var WT=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  function isoHeute(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function vaZeigen(v){
+    var box=document.getElementById("va-liste"); if(!box) return;
+    var h=isoHeute(),t=(v&&v.termine||[]).filter(function(x){return x.datum>=h;});
+    if(!v){box.innerHTML='<p style="color:var(--leise);text-align:center;padding:18px 4px">Noch keine Daten. Bitte zuerst die PIN eingeben.</p>';return;}
+    if(!t.length){box.innerHTML='<p style="color:var(--leise);text-align:center;padding:18px 4px">In den nächsten Wochen steht nichts im Kalender.</p>';}
+    else{var out="",letzter="";
+      t.forEach(function(x){
+        if(x.datum!==letzter){letzter=x.datum;var d=new Date(x.datum+"T12:00:00");
+          out+='<div class="va-tag'+(x.datum===h?" heute":"")+'">'+WT[d.getDay()]+", "+d.getDate()+". "+MON[d.getMonth()]+(x.datum===h?" · heute":"")+"</div>";}
+        var klein=[]; if(x.personen) klein.push(esc(x.personen)+" Personen"); if(x.ort) klein.push(esc(x.ort)); if(x.status==="Angefragt") klein.push("noch nicht bestätigt");
+        out+='<div class="va-karte"><b>'+esc(x.von)+(x.bis?" – "+esc(x.bis):"")+" · "+esc(x.titel)+"</b>"+(klein.length?"<small>"+klein.join(" · ")+"</small>":"")+"</div>";});
+      box.innerHTML=out;}
+    var st=document.getElementById("va-stand"); if(st&&v.stand) st.textContent="Stand "+v.stand.slice(8,10)+"."+v.stand.slice(5,7)+". "+v.stand.slice(11)+" Uhr";
+    var heuteT=(v.termine||[]).filter(function(x){return x.datum===h;});
+    if(heuteT.length){var ul=document.getElementById("heute-liste"); ul.innerHTML="";
+      heuteT.forEach(function(x){var li=document.createElement("li");var z=document.createElement("span");z.className="zeit";z.textContent=x.von;var tx=document.createElement("span");tx.textContent=x.titel+(x.personen?" ("+x.personen+" Personen)":"");li.appendChild(z);li.appendChild(tx);ul.appendChild(li);});
+      document.getElementById("heute").hidden=false;}
+  }
+  try{var vc=JSON.parse(localStorage.getItem("hb-va")||"null"); if(vc) vaZeigen(vc); else vaZeigen(null);}catch(e){vaZeigen(null);}
+  // Ideen: geht an die Datenbank (Typ "idee"), die PIN schützt
+  (function(){
+    var f=document.getElementById("idee-form"); if(!f) return;
+    var m=document.getElementById("idee-meld"),b=document.getElementById("idee-senden");
+    f.addEventListener("submit",function(ev){ev.preventDefault();
+      var txt=document.getElementById("idee-text").value.trim(),nm=document.getElementById("idee-name").value.trim();
+      var pin=""; try{pin=localStorage.getItem("hb-pin")||"";}catch(e){}
+      if(txt.length<3){m.textContent="Bitte kurz aufschreiben, was du meinst.";return;}
+      if(!pin){m.textContent="Bitte zuerst oben auf der Startseite die PIN eingeben.";return;}
+      b.disabled=true;m.textContent="Wird gesendet …";
+      fetch(SB_URL+"/rest/v1/rpc/ein_add",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_pin:pin,p_typ:"idee",p_ref:"idee",p_wer:nm.length>=2?nm:"anonym",p_daten:{text:txt}})})
+        .then(function(r){return r.json();}).then(function(res){b.disabled=false;
+          if(res&&res.ok){m.textContent="Danke! Dein Vorschlag ist bei Miriam und Fiona.";document.getElementById("idee-text").value="";}
+          else if(res&&res.err==="pin"){m.textContent="Die PIN stimmt nicht mehr. Bitte auf der Startseite neu eingeben.";}
+          else{m.textContent="Das hat gerade nicht geklappt. Bitte später noch einmal versuchen.";}})
+        .catch(function(){b.disabled=false;m.textContent="Kein Netz. Bitte später noch einmal versuchen.";});
+    });
+  })();
+
   function kontakteLaden(){
     var pin=""; try{pin=localStorage.getItem("hb-pin")||"";}catch(e){} if(!pin) return;
     fetch(SB_URL+"/rest/v1/rpc/kz_list",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_pin:pin,p_coll:"artikel"})})
@@ -543,6 +653,7 @@ a.zeile .stand{margin-left:auto}
         if(!res||!res.ok||!res.docs) return; var neu={};
         res.docs.forEach(function(d){if(d.id==="_config"&&d.data&&d.data.kontakte){Object.keys(d.data.kontakte).forEach(function(k){var x=d.data.kontakte[k];if(x&&x.nummer) neu[k]=x.nummer;});}});
         if(Object.keys(neu).length){try{localStorage.setItem("hb-kontakte",JSON.stringify(neu));}catch(e){} kontakteZeigen();}
+        res.docs.forEach(function(d){if(d.id==="_config"&&d.data&&d.data.veranstaltungen){try{localStorage.setItem("hb-va",JSON.stringify(d.data.veranstaltungen));}catch(e){} vaZeigen(d.data.veranstaltungen);}});
       }).catch(function(){});
   }
   kontakteLaden();
