@@ -17,7 +17,7 @@
     ".hb-gate button{margin-top:18px;width:100%;font:inherit;font-weight:700;font-size:1.05rem;background:#2e4c25;color:#f7f1e1;border:0;border-radius:14px;padding:14px;cursor:pointer}"+
     ".hb-gate button[disabled]{opacity:.6}"+
     ".hb-gate .meld{min-height:1.3em;margin:10px 0 0;color:#a63d09;font-size:.92rem}"+
-    ".hb-gate .notruf{display:block;margin-top:14px;text-align:center;font-weight:700;color:#a63d09;text-decoration:none}";
+    "";
   document.head.appendChild(css);
 
   var g=document.createElement("div");
@@ -27,7 +27,7 @@
     '<label for="hb-gate-pin">PIN (von Miriam)</label><input id="hb-gate-pin" inputmode="numeric" autocomplete="off" type="password" maxlength="20" required>'+
     '<p class="meld" id="hb-gate-meld" role="status" aria-live="polite"></p>'+
     '<button type="submit" id="hb-gate-knopf">Weiter</button>'+
-    '<a class="notruf" href="tel:112">Notfall? 112 anrufen</a></form>';
+    '</form>';
 
   function einhaengen(){
     document.body.appendChild(g);
