@@ -126,6 +126,24 @@ table.tab tr.dazu td { white-space: normal; font-style: italic; color: var(--mut
 .hinweis { background: var(--honey-soft); color: var(--honey-ink); border-left: 3px solid var(--honey); border-radius: 0 10px 10px 0; padding: 10px 14px; margin-top: 14px; font-size: 15px; }
 .fehlt { color: var(--muted); font-style: italic; }
 .umgerechnet { font-size: 13px; color: var(--rust); margin: 8px 0 0; }
+
+/* --- Überarbeitung: schlanker Kopf, Auswahlmenüs, Umbrüche --- */
+.top { position: static; }
+body.imrezept .top { display: none; }
+.top .wrap { padding-block: 12px 10px; gap: 8px; }
+.filter { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 8px; }
+.sel { position: relative; min-width: 0; }
+.sel.breit { grid-column: 1 / -1; }
+.sel::after { content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.sel select { width: 100%; appearance: none; -webkit-appearance: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 30px 11px 11px; text-overflow: ellipsis; cursor: pointer; }
+.sel select:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+.sel select option { color: #26261f; background: #fff; }
+.zl li { grid-template-columns: 6.2em minmax(0, 1fr); gap: 8px; }
+.zl li .mg { white-space: nowrap; }
+.zl li span, .schritte li, .hinweis, .karte .u, .karte .t { text-wrap: pretty; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.zutaten { padding: 14px 16px; }
+@media (max-width: 760px) { .rkopf { margin-bottom: 12px; } }
+@media (min-width: 761px) { .filter { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sel.breit { grid-column: auto; } }
 @media (prefers-reduced-motion: no-preference) { .karte, .chip, .schritte li { transition: background-color .15s, border-color .15s, color .15s; } }
 </style>
 
@@ -136,8 +154,11 @@ table.tab tr.dazu td { white-space: normal; font-style: italic; color: var(--mut
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       <input id="q" type="search" placeholder="Rezept oder Zutat suchen, z. B. Feta" autocomplete="off">
     </label>
-    <div class="segs" id="bereiche" role="group" aria-label="Bereich"></div>
-    <div class="chips" id="chips" role="group" aria-label="Kategorien"></div>
+    <div class="filter">
+      <div class="sel"><select id="selBereich" aria-label="Bereich"></select></div>
+      <div class="sel"><select id="selKat" aria-label="Kategorie"></select></div>
+      <div class="sel breit" id="selUnterW" hidden><select id="selUnter" aria-label="Unterkategorie"></select></div>
+    </div>
   </div>
 </header>
 <main class="wrap" id="main"></main>
@@ -1002,7 +1023,11 @@ const gruppeVon = r => (GRUPPEN.find(g => g[1].includes(r.kat)) || ["Sonstiges"]
 DATA.forEach(r => { r.gruppe = gruppeVon(r); });
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const EINH = "Min\\.|Minuten|Minute|Std\\.|Stunden|Stunde|Sek\\.|Sekunden|Tage|Tagen|°C|°|%|kg|g|ml|cl|l|cm|mm|EL|TL|Stück|Stk\\.|Prisen|Prise|Beutel|Dosen|Dose|Knollen|Knolle|Bund|Zehen|Handvoll|Portionen|Portion|Personen|Gäste|Eier|Blatt|Scheiben|Scheibe|Tassen|Tasse|Gläser|Glas|Schuss|Spritzer|Packungen|Packung";
+const NB = new RegExp(`(\\d|½|¼|¾|⅓|⅔) (?=(?:${EINH})(?![\\wäöüß]))`, "g");
+/* Zahl und Einheit zusammenhalten ("180 °C", "5 Beutel à 2,5 kg", "12–15 Minuten"), damit kein Umbruch mitten drin steht. */
+const nbsp = s => s.replace(NB, "$1 ").replace(/ à (?=\d)/g, " à ").replace(/\bca\. (?=\d)/g, "ca. ").replace(/(\d)([–-])(?=\d)/g, "$1⁠$2⁠");
+const esc = s => nbsp(String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
 let aktiv = "Alle";
 let faktor = 1;
 const lies = (k, d) => { try { const v = localStorage.getItem(k); return v ?? d; } catch { return d; } };
@@ -1043,26 +1068,34 @@ function suchtext(r) {
 }
 DATA.forEach(r => { r._s = suchtext(r); });
 
+let unterAkt = lies("hb-unter", "Alle");
+function unterListe() {
+  if (aktiv === "Alle") return [];
+  const fest = (GRUPPEN.find(g => g[0] === aktiv) || [])[2] || [];
+  const da = DATA.filter(r => imBereich(r) && r.gruppe === aktiv && r.unterkat).map(r => r.unterkat);
+  return [...new Set([...fest, ...da])];
+}
 function chips() {
-  const da = new Set(DATA.filter(imBereich).map(r => r.gruppe));
+  const inB = DATA.filter(imBereich);
+  const da = new Set(inB.map(r => r.gruppe));
   if (bereich !== "va" && bereich !== "bar") GRUPPEN.filter(g => g[2]).forEach(g => da.add(g[0]));
   if (aktiv !== "Alle" && !da.has(aktiv)) aktiv = "Alle";
-  const namen = ["Alle", ...GRUPPEN.map(g => g[0]).filter(n => da.has(n))];
-  $("#bereiche").innerHTML = BEREICHE.map(([k, n]) => `<button class="seg" type="button" aria-pressed="${k === bereich}" data-b="${k}">${n} <small>${k === "alle" ? DATA.length : DATA.filter(r => k === "bar" ? !!r.bar : (!r.bar && (k === "va") === !!r.va)).length}</small></button>`).join("");
-  $("#chips").innerHTML = namen.map(n => `<button class="chip" type="button" aria-pressed="${n === aktiv}" data-k="${esc(n)}">${esc(n)}</button>`).join("");
+  const us = unterListe();
+  if (unterAkt !== "Alle" && !us.includes(unterAkt)) unterAkt = "Alle";
+  const zaehl = k => k === "alle" ? DATA.length : DATA.filter(r => k === "bar" ? !!r.bar : (!r.bar && (k === "va") === !!r.va)).length;
+  $("#selBereich").innerHTML = BEREICHE.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+  $("#selBereich").value = bereich;
+  const namen = GRUPPEN.map(g => g[0]).filter(n => da.has(n));
+  $("#selKat").innerHTML = `<option value="Alle">Alle Kategorien</option>` + namen.map(n => `<option value="${esc(n)}">${esc(n)} (${inB.filter(r => r.gruppe === n).length})</option>`).join("");
+  $("#selKat").value = aktiv;
+  $("#selUnterW").hidden = !us.length;
+  $("#selUnter").innerHTML = `<option value="Alle">Alle Unterkategorien</option>` + us.map(u => `<option value="${esc(u)}">${esc(u)} (${inB.filter(r => r.gruppe === aktiv && r.unterkat === u).length})</option>`).join("");
+  $("#selUnter").value = unterAkt;
 }
-$("#bereiche").addEventListener("click", e => {
-  const b = e.target.closest(".seg"); if (!b) return;
-  bereich = b.dataset.b; schreib("hb-bereich", bereich);
-  chips();
-  if (location.hash) location.hash = ""; else liste();
-});
-$("#chips").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  aktiv = b.dataset.k; schreib("hb-kat", aktiv);
-  if (location.hash) location.hash = ""; else liste();
-  chips();
-});
+const wechsel = () => { if (location.hash) location.hash = ""; else liste(); };
+$("#selBereich").addEventListener("change", e => { bereich = e.target.value; schreib("hb-bereich", bereich); unterAkt = "Alle"; schreib("hb-unter", unterAkt); chips(); wechsel(); });
+$("#selKat").addEventListener("change", e => { aktiv = e.target.value; schreib("hb-kat", aktiv); unterAkt = "Alle"; schreib("hb-unter", unterAkt); chips(); wechsel(); });
+$("#selUnter").addEventListener("change", e => { unterAkt = e.target.value; schreib("hb-unter", unterAkt); wechsel(); });
 $("#q").addEventListener("input", () => { if (location.hash) location.hash = ""; else liste(); });
 
 function liste() {
@@ -1070,13 +1103,13 @@ function liste() {
   // Die Suche läuft über alle Rezepte, damit nichts verloren geht. Ohne Suche gelten Bereich und Kategorie.
   const treffer = q
     ? DATA.filter(r => q.split(/\s+/).every(w => r._s.includes(w)))
-    : DATA.filter(r => imBereich(r) && (aktiv === "Alle" || r.gruppe === aktiv));
+    : DATA.filter(r => imBereich(r) && (aktiv === "Alle" || r.gruppe === aktiv) && (unterAkt === "Alle" || r.unterkat === unterAkt));
   $("#zahl").textContent = `${treffer.length} von ${DATA.length} Rezepten`;
   zeigeBadge = !!q || bereich === "alle";
   const html = GRUPPEN.map(([g, , unter]) => {
     const rs = treffer.filter(r => r.gruppe === g);
     if (unter && !q && bereich !== "va" && bereich !== "bar" && (aktiv === "Alle" || aktiv === g)) {
-      const teile = unter.map(u => {
+      const teile = unter.filter(u => unterAkt === "Alle" || u === unterAkt).map(u => {
         const us = rs.filter(r => r.unterkat === u);
         return `<h3 class="ugr">${esc(u)}</h3>${us.length ? `<div class="liste">${us.map(karte).join("")}</div>` : `<p class="uleer">Noch keine Rezepte.</p>`}`;
       }).join("");
@@ -1147,6 +1180,7 @@ function rezept(r) {
 function route() {
   const id = location.hash.slice(1);
   const r = DATA.find(x => x.id === id);
+  document.body.classList.toggle("imrezept", !!r);
   if (r) { faktor = 1; rezept(r); window.scrollTo(0, 0); wachHalten(true); }
   else { liste(); wachHalten(false); }
 }
