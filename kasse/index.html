@@ -47,6 +47,23 @@ main{padding-block:18px 40px;display:flex;flex-direction:column;gap:22px}
 .abschnitt h2{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leise);margin:0 0 4px;font-weight:700}
 .abschnitt .wann{margin:0 0 9px;font-size:.84rem;color:var(--leise)}
 .abschnitt .titel{font-size:1.22rem;font-weight:700;margin:0 0 2px}
+
+/* Aufklappbare Schritte */
+details.abschnitt{background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;overflow:hidden}
+details.abschnitt>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:38px 1fr 20px;gap:12px;align-items:center;padding:13px 14px}
+details.abschnitt>summary::-webkit-details-marker{display:none}
+details.abschnitt>summary:focus-visible{outline:3px solid var(--honig);outline-offset:-3px}
+summary .nr{width:34px;height:34px;border-radius:50%;background:var(--gruen);color:var(--kopf-text);display:grid;place-items:center;font-weight:700}
+summary .titel{display:block;margin:0}
+summary .wann{display:block;margin:2px 0 0;font-size:.82rem;color:var(--leise)}
+summary .pfeil{justify-self:end;color:var(--honig);font-size:1.1rem;transition:transform .15s}
+details[open]>summary .pfeil{transform:rotate(180deg)}
+details[open]>summary{border-bottom:1px solid var(--linie)}
+.inhalt{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.inhalt>:first-child{margin-top:0}
+details.abschnitt .punkte,details.abschnitt .schritte{border:0;border-radius:0;background:transparent;padding-left:20px}
+details.abschnitt .punkte{padding:0 0 0 20px}
+details.abschnitt .schritte{padding:0}
 .schritte{list-style:none;margin:0;padding:0;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;overflow:hidden}
 .schritte>li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 14px;border-top:1px solid var(--linie);align-items:start}
 .schritte>li:first-child{border-top:0}
@@ -121,10 +138,9 @@ figcaption{margin-top:5px;font-size:.8rem;color:var(--leise)}
 
 <main class="innen">
 
-  <section class="abschnitt">
-    <h2>Schritt 1</h2>
-    <p class="titel">Morgens zählen</p>
-    <p class="wann">Bevor die erste Schicht geöffnet wird · 2 Minuten</p>
+  <details class="abschnitt">
+    <summary><span class="nr">1</span><span><span class="titel">Morgens zählen</span><span class="wann">Bevor die erste Schicht geöffnet wird · 2 Minuten</span></span><span class="pfeil" aria-hidden="true">⌄</span></summary>
+    <div class="inhalt">
     <figure>
       <img src="tm-startseite.jpg" alt="Startseite der Kasse mit markierter Kachel Kassenbuch">
       <figcaption>Startseite → <b>Kassenbuch</b></figcaption>
@@ -142,12 +158,12 @@ figcaption{margin-top:5px;font-size:.8rem;color:var(--leise)}
       <li>Es müssen <b>300,00 €</b> rauskommen → Speichern.</li>
       <li class="nein">Kommt etwas anderes raus: nicht speichern, Miriam anrufen.</li>
     </ul>
-  </section>
+    </div>
+  </details>
 
-  <section class="abschnitt">
-    <h2>Schritt 2</h2>
-    <p class="titel">Barkauf buchen</p>
-    <p class="wann">Sofort nach dem Einkauf, mit dem Bon in der Hand</p>
+  <details class="abschnitt">
+    <summary><span class="nr">2</span><span><span class="titel">Barkauf buchen</span><span class="wann">Sofort nach dem Einkauf, mit dem Bon in der Hand</span></span><span class="pfeil" aria-hidden="true">⌄</span></summary>
+    <div class="inhalt">
     <figure>
       <div class="kb"><span class="b ein off">Einzahlung</span><span class="b aus on">Auszahlung</span><span class="b zae off">Zählung</span></div>
       <figcaption>Kassenbuch → der rote Knopf <b>Auszahlung</b></figcaption>
@@ -162,12 +178,12 @@ figcaption{margin-top:5px;font-size:.8rem;color:var(--leise)}
       <li><b>Bon in den Briefumschlag</b> zum Z-Bericht.</li>
       <li class="nein">Kein Bon? Dann nicht aus der Kasse zahlen.</li>
     </ul>
-  </section>
+    </div>
+  </details>
 
-  <section class="abschnitt">
-    <h2>Schritt 3</h2>
-    <p class="titel">Abends schließen</p>
-    <p class="wann">In dieser Reihenfolge — sie ist der ganze Trick</p>
+  <details class="abschnitt">
+    <summary><span class="nr">3</span><span><span class="titel">Abends schließen</span><span class="wann">7 Schritte — die Reihenfolge ist der ganze Trick</span></span><span class="pfeil" aria-hidden="true">⌄</span></summary>
+    <div class="inhalt">
     <ol class="schritte">
       <li><span class="nr">1</span><span><b>Zwischenbericht drucken.</b><small>Beide Beträge stehen darauf.</small>
         <div class="bon">
@@ -235,7 +251,8 @@ figcaption{margin-top:5px;font-size:.8rem;color:var(--leise)}
         </ul>
         <small>Geht nur, wenn alle Schichten geschlossen sind.</small></span></li>
     </ol>
-  </section>
+    </div>
+  </details>
 
   <section class="regel">
     <h2>Bar-Trinkgeld immer eintippen</h2>
