@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kasse · Honigbrot intern</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e4c25">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+/* Gleiche Bausteine wie die Startseite, dazu drei eigene: Bon, Kassenmaske, Knopfleiste */
+:root{
+  --gruen:#2e4c25; --gruen-tief:#22391c; --honig:#9a6b1c; --honig-hell:#f1d090;
+  --honig-weich:#f7e9cd; --rost:#a63d09; --grund:#f7f3ea; --flaeche:#fffdf8; --linie:#e4dccb;
+  --text:#24301f; --leise:#6a6f5f; --kopf-text:#f7f1e1;
+  --ok:#3d7a33; --nein:#a63d09;
+  --schrift:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --marke:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --gruen:#2e4c25; --gruen-tief:#1b2c16; --honig:#e0b878; --honig-hell:#e9c98a;
+  --honig-weich:#3a2d14; --rost:#e07a45; --grund:#141811; --flaeche:#1d2319; --linie:#33402c;
+  --text:#ece6d6; --leise:#a9ab9b; --kopf-text:#f7f1e1;
+  --ok:#7fbf6f; --nein:#f09a7c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --gruen:#2e4c25; --gruen-tief:#1b2c16; --honig:#e0b878; --honig-hell:#e9c98a;
+  --honig-weich:#3a2d14; --rost:#e07a45; --grund:#141811; --flaeche:#1d2319; --linie:#33402c;
+  --text:#ece6d6; --leise:#a9ab9b; --kopf-text:#f7f1e1;
+  --ok:#7fbf6f; --nein:#f09a7c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--grund);color:var(--text);font-family:var(--schrift);font-size:16px;line-height:1.45;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--gruen)}
+.app{max-width:560px;margin:0 auto}
+.innen{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.kopf{background:var(--gruen);color:var(--kopf-text);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px;border-radius:0 0 22px 22px}
+.kopf h1{margin:10px 0 0;font-size:1.5rem;line-height:1.15;text-wrap:balance}
+.kopf .unter{margin:4px 0 0;font-size:.9rem;color:var(--honig-hell)}
+.zurueck{color:var(--honig-hell);text-decoration:none;font-weight:600;font-size:.92rem}
+.zurueck:focus-visible,.schritte:focus-visible{outline:3px solid var(--honig-hell);outline-offset:2px}
+main{padding-block:18px 40px;display:flex;flex-direction:column;gap:22px}
+.abschnitt h2{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leise);margin:0 0 4px;font-weight:700}
+.abschnitt .wann{margin:0 0 9px;font-size:.84rem;color:var(--leise)}
+.abschnitt .titel{font-size:1.22rem;font-weight:700;margin:0 0 2px}
+.schritte{list-style:none;margin:0;padding:0;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;overflow:hidden}
+.schritte>li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 14px;border-top:1px solid var(--linie);align-items:start}
+.schritte>li:first-child{border-top:0}
+.schritte>li>span:last-child{min-width:0}
+.bon,.ui,.kb,figure{max-width:100%}
+.schritte .nr{width:34px;height:34px;border-radius:50%;background:var(--rost);color:#fff;display:grid;place-items:center;font-weight:700}
+.schritte b{display:block;font-size:1rem}
+.schritte small{display:block;color:var(--leise);font-size:.86rem;line-height:1.4;margin-top:2px}
+.punkte{margin:0;padding:14px 16px 16px 32px;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;display:flex;flex-direction:column;gap:7px;font-size:.95rem}
+.punkte li::marker{color:var(--honig)}
+.unterliste{margin:7px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--leise)}
+.ja{color:var(--ok);font-weight:700}
+.nein{color:var(--nein);font-weight:700}
+.tipp{background:var(--honig-weich);color:var(--honig);font-weight:700;padding:1px 6px;border-radius:6px}
+figure{margin:10px 0 2px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--linie);border-radius:12px}
+figcaption{margin-top:5px;font-size:.8rem;color:var(--leise)}
+.regel{background:var(--honig-weich);border:1px solid var(--honig);border-radius:16px;padding:14px 16px}
+.regel h2{color:var(--text);font-size:1.08rem;letter-spacing:0;text-transform:none;margin:0 0 7px}
+.regel p{margin:0 0 9px;font-size:.93rem}
+.regel p:last-child{margin:0}
+.stand{text-align:center;font-size:.78rem;color:var(--leise)}
+
+/* Bon */
+.bon{--papier:#f6f1e6; --papier-text:#2b2415; --papier-linie:#bdb29a;
+     background:var(--papier);color:var(--papier-text);border:1px solid var(--linie);border-radius:12px;
+     padding:13px 13px 11px;margin:10px 0 2px;overflow-x:auto;
+     font:400 13.5px/1.6 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bon{--papier:#272013;--papier-text:#eee3d1;--papier-linie:#584a30}}
+:root[data-theme="dark"] .bon{--papier:#272013;--papier-text:#eee3d1;--papier-linie:#584a30}
+.bon .t{font-weight:700;letter-spacing:.04em}
+.bon .r{display:flex;justify-content:space-between;gap:16px;padding:1px 4px;border-radius:5px}
+.bon .r span:last-child{white-space:nowrap}
+.bon hr{border:0;border-top:1px dashed var(--papier-linie);margin:5px 0}
+.bon .mark{background:var(--honig-weich);color:var(--honig);font-weight:700;outline:2px solid var(--honig);outline-offset:1px}
+.bon .pkt{text-align:center;color:var(--papier-linie);padding:4px 0}
+.bon .note{font:700 11.5px/1.4 var(--schrift);color:var(--honig);padding:3px 4px 0}
+
+/* Nachbau der Kassenmasken */
+.ui{border:1px solid var(--linie);border-radius:12px;overflow:hidden;margin:10px 0 2px;background:#f3f4f3;color:#1b2420;font-size:.9rem}
+.ui-top{display:flex;align-items:center;gap:6px;background:#2d4f49;color:#fff;padding:8px 9px;font-weight:600}
+.ui-top b{flex:1;min-width:0;text-align:center;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-top .btn{background:#4a6b65;border-radius:7px;padding:4px 7px;font-size:.7rem;white-space:nowrap;flex:none}
+.ui-top .go{background:#8fc73e;color:#17300f}
+.ui-row{display:flex;align-items:center;gap:9px;padding:6px 9px}
+.ui-row>span{flex:0 0 76px;font-size:.72rem;color:#51615c}
+.ui .fld{flex:1;min-width:0;background:#fff;border:1px solid #d3d9d7;border-radius:7px;padding:6px 8px;font-size:.88rem;overflow-wrap:anywhere}
+.ui .fld.sel{background:#dde3e1;display:flex;justify-content:space-between;gap:8px}
+.ui .fld.on{border:2px solid #9a6b1c;font-weight:700}
+.ui .hinweis{padding:0 11px 10px;font-size:.74rem;color:#6c7b76}
+
+/* Knopfleiste im Kassenbuch */
+.kb{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:var(--flaeche);border:1px solid var(--linie);border-radius:12px;padding:12px;margin:10px 0 2px}
+.kb .b{border-radius:999px;padding:7px 15px;font-weight:700;font-size:.95rem;color:#17300f}
+.kb .ein{background:#b7e07a}
+.kb .aus{background:#f3a0ae}
+.kb .zae{background:#f6cf8a}
+.kb .b.on{outline:3px solid var(--honig);outline-offset:2px}
+.kb .b.off{opacity:.45}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="kopf">
+  <div class="innen">
+    <a class="zurueck" href="../#ablaeufe">‹ Abläufe</a>
+    <h1>Kasse — die drei Dinge, die zählen</h1>
+    <p class="unter">Jeden Tag 300 € Wechselgeld. Stimmt das nicht, fehlt eine Buchung.</p>
+  </div>
+</header>
+
+<main class="innen">
+
+  <section class="abschnitt">
+    <h2>Schritt 1</h2>
+    <p class="titel">Morgens zählen</p>
+    <p class="wann">Bevor die erste Schicht geöffnet wird · 2 Minuten</p>
+    <figure>
+      <img src="tm-startseite.jpg" alt="Startseite der Kasse mit markierter Kachel Kassenbuch">
+      <figcaption>Startseite → <b>Kassenbuch</b></figcaption>
+    </figure>
+    <figure>
+      <div class="kb"><span class="b ein off">Einzahlung</span><span class="b aus off">Auszahlung</span><span class="b zae on">Zählung</span></div>
+      <figcaption>Oben im Kassenbuch: der orange Knopf <b>Zählung</b></figcaption>
+    </figure>
+    <figure>
+      <img src="kasse-morgens-zaehlen.gif" alt="Zählmaske mit Münzen, Scheinen und Rollen">
+      <figcaption>So wird gezählt</figcaption>
+    </figure>
+    <ul class="punkte">
+      <li>Scheine und Münzen <b>stückweise</b> eintragen, nicht die Summe unten.</li>
+      <li>Es müssen <b>300,00 €</b> rauskommen → Speichern.</li>
+      <li class="nein">Kommt etwas anderes raus: nicht speichern, Miriam anrufen.</li>
+    </ul>
+  </section>
+
+  <section class="abschnitt">
+    <h2>Schritt 2</h2>
+    <p class="titel">Barkauf buchen</p>
+    <p class="wann">Sofort nach dem Einkauf, mit dem Bon in der Hand</p>
+    <figure>
+      <div class="kb"><span class="b ein off">Einzahlung</span><span class="b aus on">Auszahlung</span><span class="b zae off">Zählung</span></div>
+      <figcaption>Kassenbuch → der rote Knopf <b>Auszahlung</b></figcaption>
+    </figure>
+    <figure>
+      <img src="kasse-barkauf-buchen.gif" alt="Vorlagenliste aufklappen, Wareneinkauf 7 Prozent wählen, Betrag und Anmerkung eintragen">
+      <figcaption><b>Vorlage</b> wählen — Buchungstext, Konto und Steuer füllen sich selbst</figcaption>
+    </figure>
+    <ul class="punkte">
+      <li>Lebensmittel → <b>Wareneinkauf 7 %</b> · alles andere → <b>19 %</b></li>
+      <li>Betrag vom Bon, <b>Anmerkung</b> = was gekauft wurde.</li>
+      <li><b>Bon in den Briefumschlag</b> zum Z-Bericht.</li>
+      <li class="nein">Kein Bon? Dann nicht aus der Kasse zahlen.</li>
+    </ul>
+  </section>
+
+  <section class="abschnitt">
+    <h2>Schritt 3</h2>
+    <p class="titel">Abends schließen</p>
+    <p class="wann">In dieser Reihenfolge — sie ist der ganze Trick</p>
+    <ol class="schritte">
+      <li><span class="nr">1</span><span><b>Zwischenbericht drucken.</b><small>Beide Beträge stehen darauf.</small>
+        <div class="bon">
+          <div class="t">Trinkgeld</div>
+          <hr>
+          <div class="r mark"><span>Total (12)</span><span>€ 31,76</span></div>
+          <div class="r"><span>Trinkgeld – EC-Karte (2)</span><span>€ 2,58</span></div>
+          <div class="r"><span>Trinkgeld – MasterCard (3)</span><span>€ 8,75</span></div>
+          <div class="r"><span>Trinkgeld – Visa (7)</span><span>€ 20,40</span></div>
+          <div class="note">↑ das wird bar ausgezahlt</div>
+          <div class="pkt">· · ·</div>
+          <div class="r"><span>Zurückzugeben (inkl. Trinkgeld)</span><span></span></div>
+          <hr>
+          <div class="r"><span>• Bar</span><span>€ 265,90</span></div>
+          <div class="r" style="margin-top:8px"><span>Zurückzugeben (exkl. Trinkgeld)</span><span></span></div>
+          <hr>
+          <div class="r mark"><span>• Bar</span><span>€ 234,14</span></div>
+          <div class="note">↑ das kommt in den Umschlag</div>
+        </div></span></li>
+
+      <li><span class="nr">2</span><span><b>Geld für die Bank rausnehmen.</b>
+        <small>Betrag = die Zeile <b>Zurückzugeben (exkl. Trinkgeld)</b>. Buchen als <b>Bargeld von Kasse an Bank</b>, Geld abzählen, mit dem Zwischenbericht in den Umschlag.</small>
+        <div class="ui">
+          <div class="ui-top"><span class="btn">Abbrechen</span><b>Auszahlung</b><span class="btn go">Hinzufügen</span></div>
+          <div class="ui-row"><span>Vorlage</span><div class="fld sel"><span>Bargeld von Kasse an Bank</span><span>▾</span></div></div>
+          <div class="ui-row"><span>Buchungstext</span><div class="fld">Bargeld von Kasse an Bank</div></div>
+          <div class="ui-row"><span>Konto</span><div class="fld">1360</div></div>
+          <div class="ui-row"><span>Betrag</span><div class="fld on">234,14</div></div>
+          <div class="ui-row"><span>MwSt. Satz</span><div class="fld">0</div></div>
+          <div class="hinweis">Nur der Betrag wird eingetippt — alles andere kommt mit der Vorlage.</div>
+        </div></span></li>
+
+      <li><span class="nr">3</span><span><b>300 € Wechselgeld zurücklegen.</b>
+        <small><span class="tipp">Mit den Münzen anfangen</span> und dann mit Scheinen auf 300 auffüllen — sonst wandert das Kleingeld in den Umschlag und morgen fehlt es.</small></span></li>
+
+      <li><span class="nr">4</span><span><b>Den Rest zählen. Das ist das Trinkgeld.</b>
+        <ul class="unterliste">
+          <li><span class="ja">Rest = Trinkgeld vom Zwischenbericht</span> → alles richtig.</li>
+          <li><span class="ja">Rest ist mehr</span> → es wurde Bar-Trinkgeld nicht eingetippt. Betrag auf den Zwischenbericht schreiben.</li>
+          <li><span class="nein">Rest ist weniger</span> → stopp. Nichts auszahlen, Miriam anrufen.</li>
+        </ul></span></li>
+
+      <li><span class="nr">5</span><span><b>Trinkgeldauszahlung buchen</b>
+        <small>mit dem Betrag vom Zwischenbericht — und das Trinkgeld auszahlen.</small>
+        <div class="ui">
+          <div class="ui-top"><span class="btn">Abbrechen</span><b>Auszahlung</b><span class="btn go">Hinzufügen</span></div>
+          <div class="ui-row"><span>Vorlage</span><div class="fld sel"><span>Trinkgeldauszahlung</span><span>▾</span></div></div>
+          <div class="ui-row"><span>Buchungstext</span><div class="fld">Trinkgeldauszahlung</div></div>
+          <div class="ui-row"><span>Konto</span><div class="fld">1362</div></div>
+          <div class="ui-row"><span>Betrag</span><div class="fld on">31,76</div></div>
+        </div></span></li>
+
+      <li><span class="nr">6</span><span><b>Schicht schließen.</b></span></li>
+
+      <li><span class="nr">7</span><span><b>Z-Bericht drucken.</b>
+        <figure>
+          <img src="tm-startseite-umsaetze.jpg" alt="Startseite der Kasse mit markierter Kachel Umsätze neben dem Kassenbuch">
+          <figcaption>Startseite → <b>Umsätze</b> (der Taschenrechner, links neben dem Kassenbuch)</figcaption>
+        </figure>
+        <ul class="unterliste">
+          <li>Oben links neben <b>Berichte</b> auf das <b>+</b>.</li>
+          <li><b>Hauptkostenstelle</b> wählen → <b>Hinzufügen</b>. Der Bericht erscheint in der Liste.</li>
+          <li><b>Drucken:</b> beim Bericht auf das <b>Drucker-Symbol</b> tippen → <b>Normale Version</b> → Drucker auswählen.</li>
+          <li>Bericht zum Umschlag legen.</li>
+        </ul>
+        <small>Geht nur, wenn alle Schichten geschlossen sind.</small></span></li>
+    </ol>
+  </section>
+
+  <section class="regel">
+    <h2>Bar-Trinkgeld immer eintippen</h2>
+    <p>Sagt ein Gast beim Barzahlen „stimmt so“, gehört der Betrag über den <b>Trinkgeldregler</b> in die Kasse — auch wenn es nur 50 Cent sind.</p>
+    <p>Nur so weiß die Kasse am Abend, wie viel Trinkgeld wirklich zusammengekommen ist — und nur dann lässt sich der Rest in der Lade dagegen halten: Stimmen die beiden Beträge überein, wurde richtig gezählt.</p>
+    <p>Fehlt eingetipptes Trinkgeld, geht jeder Zählfehler unbemerkt vom Trinkgeld ab. Mit dem Regler fällt er auf, bevor jemand zu wenig bekommt.</p>
+    <p>Trinkgeld, das direkt auf dem Tisch liegen bleibt und ins Trinkgeldglas wandert, gehört nicht in die Kasse.</p>
+  </section>
+
+  <p class="stand">Stand 15.12.2026 · Fragen an Miriam</p>
+
+</main>
+</div>
+</body>
+</html>
